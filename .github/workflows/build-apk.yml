@@ -5,6 +5,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
@@ -40,8 +43,38 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
 
+      - name: Stage APK for upload
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk SparkleColoringBook.apk
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: SparkleColoringBook-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: SparkleColoringBook.apk
+
+      - name: Publish APK to GitHub Release v1.0.0
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view v1.0.0 >/dev/null 2>&1; then
+            gh release upload v1.0.0 SparkleColoringBook.apk --clobber
+          else
+            printf '%s\n' \
+              '### Sparkle Coloring Book v1.0 (Free, Ad-Free, 100% Unlocked)' \
+              '' \
+              '- **52 bold, flood-fill-ready coloring pages**: Unicorns (10), Dollhouse Kitties (10), Ocean Explorers (10), Cute Animals (10), Princess & Treats (10), and Free Draw (2).' \
+              '- **7 kid-friendly tools**: Paintbrush, Crayon, Paint Bucket (solid, rainbow, glitter & patterns), Pattern Roller (grass tufts, pink daisies, starry night, candy stripes & more), Marker, 20 Stickers, and Eraser.' \
+              '- **Stay-in-Lines Magic Wand**, **31 colors**, **20 repeating patterns**, **12-step Undo**, **auto-saving gallery thumbnails**, and **magical offline Web Audio chimes + sparkles**.' \
+              '- **Parent Studio** (behind Parent Gate): import coloring images, clean up photos of Sharpie paper sketches, or draw new pages directly on the tablet.' \
+              '- **Native Android support**: landscape immersive fullscreen + direct save to `Pictures/SparkleColoringBook`.' \
+              '' \
+              '#### Installing on a Walmart onn. tablet with Google Family Link' \
+              '1. Download `SparkleColoringBook.apk` below onto the tablet.' \
+              '2. In the **Google Family Link** parent app: select child -> **Controls** -> **Device settings** -> temporarily toggle **Apps from unknown sources** **ON**.' \
+              '3. Open **Files** or Chrome **Downloads** on the tablet and tap `SparkleColoringBook.apk` to install.' \
+              '4. Toggle **Apps from unknown sources** back **OFF** in Family Link once installed.' \
+              > /tmp/release-notes.md
+            gh release create v1.0.0 SparkleColoringBook.apk \
+              --title "Sparkle Coloring Book v1.0" \
+              --notes-file /tmp/release-notes.md
+          fi
