@@ -1,0 +1,9 @@
+{
+  "appId": "com.sparklecoloring.app",
+  "appName": "Sparkle Coloring Book",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": true,
+    "backgroundColor": "#23A9F2"
+  }
+}

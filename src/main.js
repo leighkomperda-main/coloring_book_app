@@ -1,0 +1,549 @@
+import './styles/main.css';
+import { sound } from './audio/soundEngine.js';
+import { SparkleFx } from './engine/sparkleFx.js';
+import {
+  COLORS,
+  PATTERN_DEFS,
+  STICKERS,
+  TOOLS,
+  getPatternPreviewUrl,
+  getStickerPreviewCanvas
+} from './engine/assets.js';
+import { RegionEngine, CANVAS_W, CANVAS_H } from './engine/regionEngine.js';
+import { BrushEngine } from './engine/brushEngine.js';
+import { CATEGORIES, BUILTIN_PAGES } from './pages/index.js';
+import {
+  saveProgress,
+  getProgress,
+  getAllProgress,
+  saveArtwork,
+  getAllArtwork,
+  deleteArtwork,
+  getAllCustomPages
+} from './storage/artStorage.js';
+import { ParentStudio } from './parent/parentStudio.js';
+import { compositeArtworkDataUrl, saveDataUrlToDevice } from './utils/exportImage.js';
+
+// App state
+let currentCategory = 'all';
+let currentPage = null;
+let customPages = [];
+let progressMap = new Map();
+let activeLightboxArt = null;
+let isDirty = false;
+let toastTimer = null;
+
+// DOM references
+const galleryView = document.getElementById('gallery-view');
+const studioView = document.getElementById('studio-view');
+const galleryTitle = document.getElementById('gallery-title');
+const pageGrid = document.getElementById('page-grid');
+const categoryTabs = document.getElementById('category-tabs');
+const myArtBadge = document.getElementById('my-art-badge');
+
+const soundToggleBtn = document.getElementById('btn-sound-toggle');
+const soundOnIcon = document.getElementById('sound-on-icon');
+const soundOffIcon = document.getElementById('sound-off-icon');
+
+const paintCanvas = document.getElementById('paint-canvas');
+const lineCanvas = document.getElementById('line-canvas');
+const fxCanvas = document.getElementById('fx-canvas');
+const cameraFlash = document.getElementById('camera-flash');
+const canvasToast = document.getElementById('canvas-toast');
+
+const btnBack = document.getElementById('btn-back');
+const btnClear = document.getElementById('btn-clear');
+const btnSave = document.getElementById('btn-save');
+const btnUndo = document.getElementById('btn-undo');
+const btnStayLines = document.getElementById('btn-stay-lines');
+const btnSizeCycle = document.getElementById('btn-size-cycle');
+const sizeCurve = document.getElementById('size-curve');
+const sizeLabel = document.getElementById('size-label');
+const bucketModePill = document.getElementById('bucket-mode-pill');
+const bucketColorsBtn = document.getElementById('bucket-colors-btn');
+const bucketPatternsBtn = document.getElementById('bucket-patterns-btn');
+const swatchList = document.getElementById('swatch-list');
+const toolColumn = document.getElementById('tool-column');
+
+const savedArtModal = document.getElementById('saved-art-modal');
+const savedArtGrid = document.getElementById('saved-art-grid');
+const lightbox = document.getElementById('artwork-lightbox');
+const lightboxImg = document.getElementById('lightbox-img');
+const lightboxTitle = document.getElementById('lightbox-title');
+
+// Engines
+const fx = new SparkleFx(fxCanvas);
+const regionEngine = new RegionEngine();
+const brushEngine = new BrushEngine(paintCanvas, regionEngine, fx, ({ canUndo, dirty }) => {
+  btnUndo.disabled = !canUndo;
+  if (dirty) isDirty = true;
+});
+
+const parentStudio = new ParentStudio(async () => {
+  await refreshData();
+  renderGallery();
+});
+
+// Cache tiny SVG blob/data URLs so gallery renders fast and cleanly offline
+function svgToDataUrl(svg) {
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
+
+function showToast(msg) {
+  clearTimeout(toastTimer);
+  canvasToast.textContent = msg;
+  canvasToast.classList.add('show');
+  toastTimer = setTimeout(() => canvasToast.classList.remove('show'), 2100);
+}
+
+function updateSoundUi() {
+  const on = sound.isEnabled();
+  soundToggleBtn.setAttribute('aria-pressed', String(on));
+  soundToggleBtn.classList.toggle('muted', !on);
+  soundOnIcon.classList.toggle('hidden', !on);
+  soundOffIcon.classList.toggle('hidden', on);
+}
+
+function updateSizeUi() {
+  const widths = [4, 9, 16];
+  const labels = ['S', 'M', 'L'];
+  sizeCurve.setAttribute('stroke-width', String(widths[brushEngine.sizeIndex]));
+  sizeLabel.textContent = labels[brushEngine.sizeIndex];
+}
+
+function allPages() {
+  const customEntries = customPages.map((cp) => ({
+    id: cp.id,
+    category: 'custom',
+    title: cp.title,
+    dataUrl: cp.lineArtDataUrl,
+    isCustom: true
+  }));
+  return [...customEntries, ...BUILTIN_PAGES];
+}
+
+async function refreshData() {
+  const [cp, prog, art] = await Promise.all([
+    getAllCustomPages(),
+    getAllProgress(),
+    getAllArtwork()
+  ]);
+  customPages = cp;
+  progressMap = new Map(prog.map((p) => [p.pageId, p]));
+  if (art.length > 0) {
+    myArtBadge.textContent = String(art.length);
+    myArtBadge.classList.remove('hidden');
+  } else {
+    myArtBadge.classList.add('hidden');
+  }
+}
+
+function renderCategories() {
+  categoryTabs.innerHTML = '';
+  for (const cat of CATEGORIES) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = `cat-${cat.id}`;
+    btn.className = `cat-medallion ${cat.id === currentCategory ? 'active' : ''}`;
+    btn.setAttribute('aria-label', cat.title);
+    btn.innerHTML = `
+      <span class="cat-circle" style="background:${cat.bg}">${cat.icon}</span>
+      <span class="cat-name">${cat.label}</span>
+    `;
+    btn.addEventListener('click', () => {
+      sound.unlock();
+      sound.playSparkleSelect();
+      currentCategory = cat.id;
+      document.querySelectorAll('.cat-medallion').forEach((el) => {
+        el.classList.toggle('active', el === btn);
+      });
+      renderGallery();
+      document.querySelector('.gallery-shelf').scrollLeft = 0;
+    });
+    categoryTabs.appendChild(btn);
+  }
+}
+
+function renderGallery() {
+  const cat = CATEGORIES.find((c) => c.id === currentCategory) || CATEGORIES[0];
+  galleryTitle.textContent = cat.title;
+
+  const list = allPages().filter((p) =>
+    currentCategory === 'all' ? true : p.category === currentCategory
+  );
+
+  pageGrid.innerHTML = '';
+  for (const page of list) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'page-card';
+    btn.dataset.pageId = page.id;
+    btn.setAttribute('role', 'listitem');
+    btn.setAttribute('aria-label', page.title);
+
+    const wrap = document.createElement('div');
+    wrap.className = 'page-card-img-wrap';
+    const img = document.createElement('img');
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.alt = page.title;
+
+    const saved = progressMap.get(page.id);
+    img.src = saved?.dataUrl || page.dataUrl || svgToDataUrl(page.svg);
+    wrap.appendChild(img);
+
+    const label = document.createElement('div');
+    label.className = 'page-card-label';
+    label.textContent = page.title;
+
+    btn.append(wrap, label);
+    if (saved?.dataUrl) {
+      const starBadge = document.createElement('span');
+      starBadge.className = 'page-card-badge';
+      starBadge.textContent = '★';
+      btn.appendChild(starBadge);
+    }
+
+    btn.addEventListener('click', () => openPage(page));
+    pageGrid.appendChild(btn);
+  }
+}
+
+function renderTools() {
+  toolColumn.innerHTML = '';
+  for (const t of TOOLS) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = `tool-${t.id}`;
+    btn.className = `tool-btn ${t.id === brushEngine.tool ? 'active' : ''}`;
+    btn.setAttribute('aria-label', t.label);
+    btn.title = t.label;
+    btn.innerHTML = t.svg;
+    btn.addEventListener('click', () => {
+      sound.unlock();
+      brushEngine.tool = t.id;
+      document.querySelectorAll('.tool-btn').forEach((el) => el.classList.toggle('active', el === btn));
+      sound.playSparkleSelect();
+      const rect = btn.getBoundingClientRect();
+      // Gentle visual twinkle on selection
+      renderSwatches();
+      if (rect.width > 0) {
+        fx.burst(CANVAS_W - 60, ((rect.top + rect.height / 2) / window.innerHeight) * CANVAS_H, null, 8);
+      }
+    });
+    toolColumn.appendChild(btn);
+  }
+}
+
+function renderSwatches() {
+  const tool = brushEngine.tool;
+  const showBucketToggle = tool === 'bucket';
+  bucketModePill.classList.toggle('hidden', !showBucketToggle);
+  bucketColorsBtn.classList.toggle('active', brushEngine.bucketMode === 'color');
+  bucketPatternsBtn.classList.toggle('active', brushEngine.bucketMode === 'pattern');
+
+  swatchList.innerHTML = '';
+
+  const showPatterns = tool === 'roller' || (tool === 'bucket' && brushEngine.bucketMode === 'pattern');
+
+  if (showPatterns) {
+    PATTERN_DEFS.forEach((pat, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `swatch-btn ${brushEngine.patternId === pat.id ? 'selected' : ''}`;
+      btn.title = pat.name;
+      btn.setAttribute('aria-label', pat.name);
+      btn.style.backgroundImage = `url(${getPatternPreviewUrl(pat.id)})`;
+      btn.addEventListener('click', () => {
+        brushEngine.patternId = pat.id;
+        sound.playSparkleSelect();
+        swatchList.querySelectorAll('.swatch-btn').forEach((el) => el.classList.toggle('selected', el === btn));
+        fx.burst(CANVAS_W - 40, Math.min(CANVAS_H - 60, 120 + (idx % 6) * 100), pat.previewColor, 10);
+      });
+      swatchList.appendChild(btn);
+    });
+    return;
+  }
+
+  if (tool === 'stamp') {
+    STICKERS.forEach((st) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `swatch-btn swatch-sticker ${brushEngine.stickerId === st.id ? 'selected' : ''}`;
+      btn.title = st.name;
+      btn.setAttribute('aria-label', st.name);
+      btn.appendChild(getStickerPreviewCanvas(st.id, 64));
+      btn.addEventListener('click', () => {
+        brushEngine.stickerId = st.id;
+        sound.playStampPop();
+        swatchList.querySelectorAll('.swatch-btn').forEach((el) => el.classList.toggle('selected', el === btn));
+      });
+      swatchList.appendChild(btn);
+    });
+    return;
+  }
+
+  if (tool === 'eraser') {
+    const sizes = [
+      { idx: 0, px: 16, name: 'Small Eraser' },
+      { idx: 1, px: 26, name: 'Medium Eraser' },
+      { idx: 2, px: 38, name: 'Big Eraser' }
+    ];
+    sizes.forEach((s) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `swatch-btn ${brushEngine.sizeIndex === s.idx ? 'selected' : ''}`;
+      btn.title = s.name;
+      btn.setAttribute('aria-label', s.name);
+      const dot = document.createElement('span');
+      dot.className = 'swatch-eraser-dot';
+      dot.style.width = `${s.px}px`;
+      dot.style.height = `${s.px}px`;
+      btn.appendChild(dot);
+      btn.addEventListener('click', () => {
+        brushEngine.sizeIndex = s.idx;
+        updateSizeUi();
+        sound.playSizeTick(s.idx);
+        swatchList.querySelectorAll('.swatch-btn').forEach((el) => el.classList.toggle('selected', el === btn));
+      });
+      swatchList.appendChild(btn);
+    });
+    return;
+  }
+
+  // Standard 31 Colors (Rainbow + 4 Glitter + 26 Solids)
+  COLORS.forEach((col, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    const extra = col.type === 'rainbow' ? 'swatch-rainbow' : col.type === 'glitter' ? 'swatch-glitter' : '';
+    btn.className = `swatch-btn ${extra} ${brushEngine.color.id === col.id ? 'selected' : ''}`;
+    btn.title = col.name;
+    btn.setAttribute('aria-label', col.name);
+    if (col.type !== 'rainbow') {
+      btn.style.backgroundColor = col.hex;
+    }
+    btn.addEventListener('click', () => {
+      brushEngine.color = col;
+      if (col.type === 'solid') {
+        sound.playColorChime(idx);
+      } else {
+        sound.playSparkleSelect();
+      }
+      swatchList.querySelectorAll('.swatch-btn').forEach((el) => el.classList.toggle('selected', el === btn));
+    });
+    swatchList.appendChild(btn);
+  });
+}
+
+async function openPage(page) {
+  sound.unlock();
+  sound.playPageOpen();
+  currentPage = page;
+  isDirty = false;
+
+  galleryView.classList.remove('active');
+  studioView.classList.add('active');
+  brushEngine.resetWhite();
+  fx.clear();
+
+  const source = page.svg || page.dataUrl;
+  await regionEngine.loadPageLineArt(source, lineCanvas);
+
+  // Restore saved coloring progress for this page if any
+  const saved = await getProgress(page.id);
+  if (saved?.dataUrl) {
+    await new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        const pctx = paintCanvas.getContext('2d');
+        pctx.drawImage(img, 0, 0, CANVAS_W, CANVAS_H);
+        resolve();
+      };
+      img.onerror = resolve;
+      img.src = saved.dataUrl;
+    });
+  }
+
+  btnUndo.disabled = true;
+  fx.burst(CANVAS_W * 0.5, CANVAS_H * 0.48, null, 18);
+}
+
+async function saveCurrentProgress() {
+  if (!currentPage || !isDirty) return;
+  try {
+    // Save full composite thumbnail for gallery preview AND paint layer separately?
+    // Wait: paint-only layer restores cleanly under crisp lineCanvas, OR composite matches visually too.
+    // Saving paintCanvas itself keeps outlines crisp when reopened, and gallery shows composite preview nicely!
+    // Store composite for gallery thumbnail AND paint layer by saving composite directly (white bg + paint + lines)
+    // Wait: when reopening, drawing composite onto paintCanvas beneath lineCanvas keeps outlines razor-sharp too!
+    const dataUrl = compositeArtworkDataUrl(paintCanvas, lineCanvas);
+    await saveProgress(currentPage.id, dataUrl);
+    progressMap.set(currentPage.id, { pageId: currentPage.id, dataUrl, updatedAt: Date.now() });
+    isDirty = false;
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+async function closeStudio() {
+  sound.unlock();
+  sound.playToggle(false);
+  await saveCurrentProgress();
+  currentPage = null;
+  brushEngine.releaseMemory();
+  regionEngine.release();
+  fx.clear();
+
+  studioView.classList.remove('active');
+  galleryView.classList.add('active');
+  await refreshData();
+  renderGallery();
+}
+
+async function saveArtworkSnapshot() {
+  if (!currentPage) return;
+  sound.playCameraSave();
+  cameraFlash.classList.add('flash');
+  setTimeout(() => cameraFlash.classList.remove('flash'), 70);
+  fx.confettiShower();
+
+  const dataUrl = compositeArtworkDataUrl(paintCanvas, lineCanvas);
+  await saveProgress(currentPage.id, dataUrl);
+  isDirty = false;
+  await saveArtwork({
+    pageId: currentPage.id,
+    title: currentPage.title,
+    dataUrl
+  });
+  const exported = saveDataUrlToDevice(dataUrl, currentPage.title);
+  await refreshData();
+  showToast(exported.method === 'android' ? 'Saved to My Art & Photos!' : 'Saved to My Art!');
+}
+
+async function openSavedArtModal() {
+  sound.unlock();
+  sound.playSparkleSelect();
+  const items = await getAllArtwork();
+  savedArtGrid.innerHTML = '';
+
+  if (items.length === 0) {
+    savedArtGrid.innerHTML = `<div class="saved-art-empty">No saved pictures yet!<br/>Tap the green Camera button while coloring to save your masterpieces!</div>`;
+  } else {
+    for (const item of items) {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'saved-card';
+      const img = document.createElement('img');
+      img.src = item.dataUrl;
+      img.alt = item.title;
+      const meta = document.createElement('div');
+      meta.className = 'saved-card-meta';
+      meta.textContent = item.title;
+      card.append(img, meta);
+      card.addEventListener('click', () => {
+        activeLightboxArt = item;
+        lightboxImg.src = item.dataUrl;
+        lightboxTitle.textContent = item.title;
+        lightbox.classList.remove('hidden');
+      });
+      savedArtGrid.appendChild(card);
+    }
+  }
+  savedArtModal.classList.remove('hidden');
+}
+
+function bindEvents() {
+  // Unlock Web Audio on very first interaction (required by Android WebView)
+  window.addEventListener('pointerdown', () => sound.unlock(), { once: true });
+
+  soundToggleBtn.addEventListener('click', () => {
+    sound.setEnabled(!sound.isEnabled());
+    updateSoundUi();
+  });
+
+  document.getElementById('btn-for-parents').addEventListener('click', () => {
+    sound.unlock();
+    parentStudio.openGate();
+  });
+
+  document.getElementById('btn-my-art').addEventListener('click', () => openSavedArtModal());
+  document.getElementById('btn-close-saved').addEventListener('click', () => savedArtModal.classList.add('hidden'));
+  document.getElementById('btn-close-lightbox').addEventListener('click', () => lightbox.classList.add('hidden'));
+
+  document.getElementById('btn-lightbox-download').addEventListener('click', () => {
+    if (!activeLightboxArt) return;
+    const res = saveDataUrlToDevice(activeLightboxArt.dataUrl, activeLightboxArt.title);
+    sound.playSparkleSelect();
+    showToast(res.method === 'android' ? 'Saved to Photos!' : 'Downloaded!');
+  });
+
+  document.getElementById('btn-lightbox-delete').addEventListener('click', async () => {
+    if (!activeLightboxArt) return;
+    await deleteArtwork(activeLightboxArt.id);
+    activeLightboxArt = null;
+    lightbox.classList.add('hidden');
+    await refreshData();
+    await openSavedArtModal();
+  });
+
+  // Studio left rail
+  btnBack.addEventListener('click', () => closeStudio());
+  btnClear.addEventListener('click', () => {
+    brushEngine.clearPage();
+    showToast('Tap Undo to bring it back!');
+  });
+  btnSave.addEventListener('click', () => saveArtworkSnapshot());
+  btnUndo.addEventListener('click', () => brushEngine.undo());
+  btnStayLines.addEventListener('click', () => {
+    brushEngine.stayInLines = !brushEngine.stayInLines;
+    btnStayLines.classList.toggle('active', brushEngine.stayInLines);
+    btnStayLines.setAttribute('aria-pressed', String(brushEngine.stayInLines));
+    sound.playToggle(brushEngine.stayInLines);
+    showToast(brushEngine.stayInLines ? 'Magic Lines: Stay Inside ON!' : 'Freehand Mode ON!');
+    if (brushEngine.stayInLines) {
+      fx.burst(110, CANVAS_H * 0.72, '#FFD600', 18);
+    }
+  });
+
+  // Right tray size cycle & bucket toggle
+  btnSizeCycle.addEventListener('click', () => {
+    brushEngine.sizeIndex = (brushEngine.sizeIndex + 1) % 3;
+    updateSizeUi();
+    sound.playSizeTick(brushEngine.sizeIndex);
+    if (brushEngine.tool === 'eraser') renderSwatches();
+  });
+
+  bucketColorsBtn.addEventListener('click', () => {
+    brushEngine.bucketMode = 'color';
+    sound.playColorChime(2);
+    renderSwatches();
+  });
+  bucketPatternsBtn.addEventListener('click', () => {
+    brushEngine.bucketMode = 'pattern';
+    sound.playSparkleSelect();
+    renderSwatches();
+  });
+
+  // Auto-save progress if app goes to background on tablet
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && currentPage) saveCurrentProgress();
+  });
+}
+
+async function init() {
+  updateSoundUi();
+  updateSizeUi();
+  renderCategories();
+  renderTools();
+  renderSwatches();
+  bindEvents();
+  await refreshData();
+  renderGallery();
+
+  // Register offline PWA service worker when running on http/https (skip file:// / Capacitor assets)
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === '127.0.0.1' || location.hostname === 'localhost')) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+}
+
+init();

@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#23A9F2" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="description" content="Sparkle Coloring Book — a joyful, ad-free coloring book app for kids with magical sounds, glitter, patterns, stickers, and custom drawings." />
+  <title>Sparkle Coloring Book</title>
+  <link rel="icon" type="image/png" href="./favicon.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div id="app" class="app-root">
+    <!-- Ambient floating clouds shared across Gallery and Studio -->
+    <div class="sky-clouds" aria-hidden="true">
+      <div class="cloud cloud-1"></div>
+      <div class="cloud cloud-2"></div>
+      <div class="cloud cloud-3"></div>
+      <div class="cloud cloud-4"></div>
+      <div class="cloud cloud-5"></div>
+      <div class="cloud cloud-6"></div>
+    </div>
+
+    <!-- ===================== GALLERY VIEW ===================== -->
+    <section id="gallery-view" class="view gallery-view active" aria-label="Coloring Book Gallery">
+      <header class="gallery-topbar">
+        <div class="topbar-left">
+          <button id="btn-for-parents" class="pill-btn pill-blue" type="button" aria-label="For Parents">
+            <svg class="btn-svg" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M19.14 12.94a7.49 7.49 0 0 0 .05-.94 7.49 7.49 0 0 0-.05-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.1 7.1 0 0 0-1.63-.94l-.36-2.54a.49.49 0 0 0-.49-.41h-3.84a.49.49 0 0 0-.49.41l-.36 2.54a7.1 7.1 0 0 0-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.71 8.84a.5.5 0 0 0 .12.64l2.03 1.58a7.49 7.49 0 0 0-.05.94 7.49 7.49 0 0 0 .05.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32a.5.5 0 0 0 .6.22l2.39-.96c.5.39 1.05.71 1.63.94l.36 2.54a.49.49 0 0 0 .49.41h3.84a.49.49 0 0 0 .49-.41l.36-2.54c.58-.23 1.13-.55 1.63-.94l2.39.96a.5.5 0 0 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58ZM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7Z"/>
+            </svg>
+            <span>For Parents</span>
+          </button>
+
+          <button id="btn-my-art" class="pill-btn pill-green" type="button" aria-label="My Saved Art">
+            <svg class="btn-svg" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2ZM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5Z"/>
+            </svg>
+            <span>My Art</span>
+            <span id="my-art-badge" class="badge hidden">0</span>
+          </button>
+        </div>
+
+        <div class="topbar-center">
+          <h1 id="gallery-title" class="gallery-title">All Pages</h1>
+        </div>
+
+        <div class="topbar-right">
+          <button id="btn-sound-toggle" class="round-icon-btn btn-music" type="button" aria-label="Toggle Sound Effects" aria-pressed="true">
+            <svg id="sound-on-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6Z"/>
+            </svg>
+            <svg id="sound-off-icon" class="hidden" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M16.5 12a4.5 4.5 0 0 0-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63Zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.8 8.8 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71ZM4.27 3 3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3ZM12 4 9.91 6.09 12 8.18V4Z"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="gallery-shelf" aria-label="Choose a picture to color">
+        <div id="page-grid" class="page-grid" role="list"></div>
+      </main>
+
+      <nav class="category-dock" aria-label="Coloring book categories">
+        <div id="category-tabs" class="category-tabs"></div>
+      </nav>
+    </section>
+
+    <!-- ===================== STUDIO VIEW ===================== -->
+    <section id="studio-view" class="view studio-view" aria-label="Coloring Studio">
+      <!-- Left glossy circular action buttons -->
+      <aside id="left-rail" class="left-rail" aria-label="Page actions">
+        <button id="btn-back" class="rail-btn rail-blue" type="button" aria-label="Back to gallery" title="Back">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="currentColor" d="M20 11H7.83l4.88-4.88a1 1 0 0 0-1.42-1.42L4.7 11.29a1 1 0 0 0 0 1.42l6.59 6.59a1 1 0 0 0 1.42-1.42L7.83 13H20a1 1 0 1 0 0-2Z"/>
+          </svg>
+        </button>
+
+        <button id="btn-clear" class="rail-btn rail-red" type="button" aria-label="Clear picture" title="Clear">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="currentColor" d="M9 3h6l1 2h4v2H4V5h4l1-2Zm-2 6h10l-1 11a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2L7 9Zm3 2v7h2v-7h-2Zm4 0v7h2v-7h-2Z"/>
+          </svg>
+        </button>
+
+        <button id="btn-save" class="rail-btn rail-green" type="button" aria-label="Save picture" title="Save">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="currentColor" d="M9 3 7.17 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.17L15 3H9Zm3 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10Zm0-2.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/>
+          </svg>
+        </button>
+
+        <button id="btn-undo" class="rail-btn rail-purple" type="button" aria-label="Undo" title="Undo">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="currentColor" d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8Z"/>
+          </svg>
+        </button>
+
+        <button id="btn-stay-lines" class="rail-btn rail-wand" type="button" aria-label="Stay inside the lines" aria-pressed="false" title="Magic Stay-in-Lines">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="currentColor" d="M3.5 18.49 14.36 7.63l2.01 2.01L5.51 20.5 3.5 18.49ZM15.77 6.22l1.41-1.41a1 1 0 0 1 1.41 0l.6.6a1 1 0 0 1 0 1.41l-1.41 1.41-2.01-2.01ZM19 10l.94 2.06L22 13l-2.06.94L19 16l-.94-2.06L16 13l2.06-.94L19 10ZM9 3l.94 2.06L12 6l-2.06.94L9 9l-.94-2.06L6 6l2.06-.94L9 3ZM14 2l.55 1.2L15.75 3.75l-1.2.55L14 5.5l-.55-1.2-1.2-.55 1.2-.55L14 2Z"/>
+          </svg>
+          <span class="wand-sparkle-dot" aria-hidden="true"></span>
+        </button>
+      </aside>
+
+      <!-- Center rounded paper coloring canvas -->
+      <main id="canvas-stage" class="canvas-stage">
+        <div id="paper-frame" class="paper-frame">
+          <canvas id="paint-canvas" width="1200" height="840"></canvas>
+          <canvas id="line-canvas" width="1200" height="840"></canvas>
+          <canvas id="fx-canvas" width="1200" height="840"></canvas>
+          <div id="camera-flash" class="camera-flash" aria-hidden="true"></div>
+          <div id="canvas-toast" class="canvas-toast" role="status" aria-live="polite"></div>
+        </div>
+      </main>
+
+      <!-- Right golden twin-column art tray -->
+      <aside id="right-tray" class="right-tray" aria-label="Colors, patterns, and brushes">
+        <div id="swatch-column" class="swatch-column">
+          <button id="btn-size-cycle" class="size-cycle-btn" type="button" aria-label="Brush size" title="Size">
+            <svg id="size-svg" viewBox="0 0 64 64" aria-hidden="true">
+              <path id="size-curve" d="M18 46 C14 34, 50 30, 46 18" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" />
+            </svg>
+            <span id="size-label" class="size-dot-label">M</span>
+          </button>
+
+          <div id="bucket-mode-pill" class="bucket-mode-pill hidden" role="group" aria-label="Fill type">
+            <button id="bucket-colors-btn" class="mini-pill active" type="button" title="Colors">🎨</button>
+            <button id="bucket-patterns-btn" class="mini-pill" type="button" title="Patterns">✨</button>
+          </div>
+
+          <div id="swatch-list" class="swatch-list" role="listbox" aria-label="Swatches"></div>
+        </div>
+
+        <div id="tool-column" class="tool-column" role="toolbar" aria-label="Drawing tools">
+          <!-- Populated cleanly with bespoke glossy SVG illustrations in JS -->
+        </div>
+      </aside>
+    </section>
+
+    <!-- ===================== SAVED ART MODAL ===================== -->
+    <div id="saved-art-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="saved-art-title">
+      <div class="modal-card modal-wide">
+        <div class="modal-header">
+          <h2 id="saved-art-title">My Saved Art</h2>
+          <button id="btn-close-saved" class="modal-close-btn" type="button" aria-label="Close">✕</button>
+        </div>
+        <div id="saved-art-grid" class="saved-art-grid"></div>
+      </div>
+    </div>
+
+    <!-- Artwork Lightbox -->
+    <div id="artwork-lightbox" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Artwork preview">
+      <div class="modal-card modal-lightbox">
+        <div class="modal-header">
+          <h2 id="lightbox-title">Artwork</h2>
+          <button id="btn-close-lightbox" class="modal-close-btn" type="button" aria-label="Close">✕</button>
+        </div>
+        <div class="lightbox-img-wrap">
+          <img id="lightbox-img" alt="Saved coloring artwork" />
+        </div>
+        <div class="lightbox-actions">
+          <button id="btn-lightbox-download" class="pill-btn pill-green" type="button">Save to Photos</button>
+          <button id="btn-lightbox-delete" class="pill-btn pill-red" type="button">Delete</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== PARENT GATE MODAL ===================== -->
+    <div id="parent-gate-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="parent-gate-title">
+      <div class="modal-card modal-gate">
+        <div class="modal-header">
+          <h2 id="parent-gate-title">For Grown-Ups</h2>
+          <button id="btn-close-gate" class="modal-close-btn" type="button" aria-label="Close">✕</button>
+        </div>
+        <div class="gate-body">
+          <p class="gate-prompt">Solve this quick problem or hold the button for 2 seconds:</p>
+          <div class="gate-math-row">
+            <span id="gate-question" class="gate-question">7 + 6 = ?</span>
+            <input id="gate-answer" class="gate-input" type="number" inputmode="numeric" placeholder="?" aria-label="Answer" />
+            <button id="btn-gate-submit" class="pill-btn pill-blue" type="button">Open</button>
+          </div>
+          <p id="gate-error" class="gate-error hidden">Oops, try again!</p>
+          <div class="gate-hold-wrap">
+            <button id="btn-gate-hold" class="gate-hold-btn" type="button">
+              <svg class="hold-ring" viewBox="0 0 100 100" aria-hidden="true">
+                <circle class="hold-track" cx="50" cy="50" r="44" />
+                <circle id="hold-progress" class="hold-progress" cx="50" cy="50" r="44" />
+              </svg>
+              <span>Hold 2s</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== PARENT STUDIO MODAL ===================== -->
+    <div id="parent-studio-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="parent-studio-title">
+      <div class="modal-card modal-studio">
+        <div class="modal-header">
+          <h2 id="parent-studio-title">Parent Studio — Add Drawings</h2>
+          <button id="btn-close-parent" class="modal-close-btn" type="button" aria-label="Close">✕</button>
+        </div>
+
+        <div class="studio-tabs" role="tablist">
+          <button class="studio-tab active" data-tab="import" role="tab" aria-selected="true" type="button">Import / Photo</button>
+          <button class="studio-tab" data-tab="draw" role="tab" aria-selected="false" type="button">Draw a Page</button>
+          <button class="studio-tab" data-tab="manage" role="tab" aria-selected="false" type="button">My Pages</button>
+        </div>
+
+        <!-- Tab 1: Import / Photo -->
+        <div id="tab-import" class="studio-tab-panel active">
+          <div class="import-layout">
+            <div class="import-controls">
+              <p class="helper-copy">Upload any black-and-white coloring page (PNG/JPG/SVG) or snap a photo of a black marker sketch on white paper.</p>
+              <div class="file-btn-row">
+                <label class="pill-btn pill-blue file-label">
+                  Choose Image
+                  <input id="import-file-input" type="file" accept="image/*" hidden />
+                </label>
+                <label class="pill-btn pill-green file-label">
+                  Snap Paper Photo
+                  <input id="import-camera-input" type="file" accept="image/*" capture="environment" hidden />
+                </label>
+              </div>
+
+              <div class="mode-toggle-row">
+                <button id="mode-digital" class="mode-chip active" type="button">Digital Coloring Page</button>
+                <button id="mode-photo" class="mode-chip" type="button">Paper Photo Cleanup</button>
+              </div>
+
+              <label class="slider-row">
+                <span>Line Darkness</span>
+                <input id="import-threshold" type="range" min="1" max="100" value="55" />
+              </label>
+
+              <label class="check-row">
+                <input id="import-thicken" type="checkbox" checked />
+                <span>Thicken lines (helps Paint Bucket stay inside!)</span>
+              </label>
+
+              <label class="text-row">
+                <span>Page Title</span>
+                <input id="import-title" type="text" maxlength="40" placeholder="e.g. Rainbow Unicorn Pizza" />
+              </label>
+
+              <button id="btn-save-import" class="pill-btn pill-green full-btn" type="button" disabled>Add to Coloring Book</button>
+            </div>
+
+            <div class="import-preview-wrap">
+              <canvas id="import-preview-canvas" width="1200" height="840"></canvas>
+              <div id="import-empty-hint" class="preview-empty">Preview appears here</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Draw a Page -->
+        <div id="tab-draw" class="studio-tab-panel">
+          <div class="draw-toolbar">
+            <button id="pdraw-pen" class="mode-chip active" type="button">Pen</button>
+            <button id="pdraw-bold" class="mode-chip" type="button">Bold Pen</button>
+            <button id="pdraw-eraser" class="mode-chip" type="button">Eraser</button>
+            <span class="toolbar-sep"></span>
+            <button class="mode-chip shape-stamp-btn" data-shape="circle" type="button">○ Circle</button>
+            <button class="mode-chip shape-stamp-btn" data-shape="star" type="button">☆ Star</button>
+            <button class="mode-chip shape-stamp-btn" data-shape="heart" type="button">♡ Heart</button>
+            <button class="mode-chip shape-stamp-btn" data-shape="rainbow" type="button">⌒ Rainbow</button>
+            <span class="toolbar-sep"></span>
+            <button id="pdraw-undo" class="mode-chip" type="button">Undo</button>
+            <button id="pdraw-clear" class="mode-chip" type="button">Clear</button>
+          </div>
+          <div class="draw-canvas-wrap">
+            <canvas id="parent-draw-canvas" width="1200" height="840"></canvas>
+          </div>
+          <div class="draw-save-row">
+            <input id="pdraw-title" type="text" maxlength="40" placeholder="Title for your drawing..." />
+            <button id="btn-save-pdraw" class="pill-btn pill-green" type="button">Save to Coloring Book</button>
+          </div>
+        </div>
+
+        <!-- Tab 3: Manage My Pages -->
+        <div id="tab-manage" class="studio-tab-panel">
+          <div id="custom-pages-list" class="custom-pages-list"></div>
+          <p class="helper-copy repo-tip">
+            Tip: You can also keep custom pages safe in your app forever by adding SVGs/PNGs to the GitHub repo's <code>src/pages/</code> folder.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
