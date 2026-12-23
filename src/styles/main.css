@@ -733,22 +733,25 @@ body {
 
 .bucket-mode-pill {
   flex-shrink: 0;
+  max-width: 100%;
+  box-sizing: border-box;
   display: flex;
   gap: 3px;
-  background: rgba(255, 255, 255, 0.72);
+  background: rgba(255, 255, 255, 0.78);
   border-radius: 999px;
   padding: 2px;
   margin-bottom: 6px;
   border: 2px solid #fff;
+  box-shadow: 0 2px 6px rgba(168, 122, 16, 0.2);
 }
 
 .mini-pill {
   border: none;
   border-radius: 999px;
-  width: 29px;
-  height: 25px;
+  width: clamp(28px, 3.3vw, 38px);
+  height: clamp(26px, 3vw, 32px);
   background: transparent;
-  font-size: 14px;
+  font-size: 15px;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -760,6 +763,10 @@ body {
   background: #23a9f2;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.18);
   transform: scale(1.06);
+}
+
+#bucket-patterns-btn.active {
+  background: linear-gradient(135deg, #d946ef 0%, #7c3aed 100%);
 }
 
 .swatch-list {

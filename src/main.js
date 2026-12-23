@@ -236,7 +236,11 @@ function renderTools() {
     btn.innerHTML = t.svg;
     btn.addEventListener('click', () => {
       sound.unlock();
+      const prevTool = brushEngine.tool;
       brushEngine.tool = t.id;
+      if (t.id === 'roller' && prevTool !== 'roller') {
+        brushEngine.paintMode = 'pattern';
+      }
       document.querySelectorAll('.tool-btn').forEach((el) => el.classList.toggle('active', el === btn));
       sound.playSparkleSelect();
       const rect = btn.getBoundingClientRect();
@@ -252,20 +256,23 @@ function renderTools() {
 
 function renderSwatches() {
   const tool = brushEngine.tool;
-  const showBucketToggle = tool === 'bucket';
-  bucketModePill.classList.toggle('hidden', !showBucketToggle);
-  bucketColorsBtn.classList.toggle('active', brushEngine.bucketMode === 'color');
-  bucketPatternsBtn.classList.toggle('active', brushEngine.bucketMode === 'pattern');
+  const supportsPatterns = tool !== 'stamp' && tool !== 'eraser';
+  bucketModePill.classList.toggle('hidden', !supportsPatterns);
+  bucketColorsBtn.classList.toggle('active', brushEngine.paintMode === 'color');
+  bucketColorsBtn.setAttribute('aria-pressed', String(brushEngine.paintMode === 'color'));
+  bucketPatternsBtn.classList.toggle('active', brushEngine.paintMode === 'pattern');
+  bucketPatternsBtn.setAttribute('aria-pressed', String(brushEngine.paintMode === 'pattern'));
 
   swatchList.innerHTML = '';
 
-  const showPatterns = tool === 'roller' || (tool === 'bucket' && brushEngine.bucketMode === 'pattern');
+  const showPatterns = supportsPatterns && brushEngine.paintMode === 'pattern';
 
   if (showPatterns) {
     PATTERN_DEFS.forEach((pat, idx) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = `swatch-btn ${brushEngine.patternId === pat.id ? 'selected' : ''}`;
+      btn.dataset.patternId = pat.id;
       btn.title = pat.name;
       btn.setAttribute('aria-label', pat.name);
       btn.style.backgroundImage = `url(${getPatternPreviewUrl(pat.id)})`;
@@ -277,6 +284,7 @@ function renderSwatches() {
       });
       swatchList.appendChild(btn);
     });
+    swatchList.querySelector('.selected')?.scrollIntoView({ block: 'nearest' });
     return;
   }
 
@@ -568,12 +576,12 @@ function bindEvents() {
   });
 
   bucketColorsBtn.addEventListener('click', () => {
-    brushEngine.bucketMode = 'color';
+    brushEngine.paintMode = 'color';
     sound.playColorChime(2);
     renderSwatches();
   });
   bucketPatternsBtn.addEventListener('click', () => {
-    brushEngine.bucketMode = 'pattern';
+    brushEngine.paintMode = 'pattern';
     sound.playSparkleSelect();
     renderSwatches();
   });

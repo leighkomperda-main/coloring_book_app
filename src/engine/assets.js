@@ -1,4 +1,4 @@
-// Colors (31), Seamless Procedural Patterns (20), Vector Stickers (20), and Tool Icons (7)
+// Colors (31), Seamless Procedural Patterns (44), Vector Stickers (20), and Tool Icons (7)
 
 export const COLORS = [
   { id: 'rainbow', name: 'Magic Rainbow', type: 'rainbow', hex: '#FF4081' },
@@ -35,23 +35,47 @@ export const COLORS = [
 ];
 
 export const PATTERN_DEFS = [
-  { id: 'grass', name: 'Grass Tufts', previewColor: '#8CE01A' },
-  { id: 'pink-daisies', name: 'Pink Daisies', previewColor: '#FF9EC7' },
-  { id: 'starry-night', name: 'Starry Night', previewColor: '#3B2F9F' },
-  { id: 'rainbow-dots', name: 'Rainbow Dots', previewColor: '#FFFFFF' },
-  { id: 'candy-stripes', name: 'Candy Stripes', previewColor: '#FF9EC7' },
-  { id: 'sky-clouds', name: 'Fluffy Clouds', previewColor: '#69C8FF' },
-  { id: 'sweet-hearts', name: 'Sweet Hearts', previewColor: '#FFB3D9' },
-  { id: 'magic-stars', name: 'Magic Stars', previewColor: '#7C4DFF' },
-  { id: 'rainbow-waves', name: 'Rainbow Waves', previewColor: '#FFD6E7' },
+  { id: 'glitter-rainbow-pat', name: 'Rainbow Glitter', previewColor: '#FF80BF' },
+  { id: 'unicorn-magic', name: 'Unicorn Magic', previewColor: '#E9D5FF' },
   { id: 'mermaid-scales', name: 'Mermaid Scales', previewColor: '#4DE8C2' },
-  { id: 'ocean-bubbles', name: 'Ocean Bubbles', previewColor: '#00C8E8' },
-  { id: 'kitty-paws', name: 'Kitty Paws', previewColor: '#FFE5D9' },
-  { id: 'sprinkles', name: 'Sprinkles', previewColor: '#FFF5E4' },
+  { id: 'dragon-scales', name: 'Rainbow Scales', previewColor: '#FF4D94' },
+  { id: 'pink-daisies', name: 'Pink Daisies', previewColor: '#FF9EC7' },
+  { id: 'sweet-hearts', name: 'Sweet Hearts', previewColor: '#FFB3D9' },
+  { id: 'pastel-rainbows', name: 'Mini Rainbows', previewColor: '#BAE6FD' },
+  { id: 'princess-crowns', name: 'Princess Crowns', previewColor: '#F5D0FE' },
+  { id: 'fairy-sparkles', name: 'Fairy Dust', previewColor: '#D946EF' },
   { id: 'butterflies', name: 'Butterflies', previewColor: '#C5F7E2' },
+  { id: 'rainbow-dots', name: 'Rainbow Dots', previewColor: '#FFFFFF' },
+  { id: 'sprinkles', name: 'Sprinkles', previewColor: '#FFF5E4' },
+  { id: 'cupcakes', name: 'Sweet Cupcakes', previewColor: '#E6FFF7' },
+  { id: 'ice-cream', name: 'Ice Cream Cones', previewColor: '#FFF0F6' },
+  { id: 'strawberries', name: 'Strawberries', previewColor: '#FFF9E6' },
+  { id: 'lollipops', name: 'Swirl Lollipops', previewColor: '#F5F0FF' },
+  { id: 'kitty-faces', name: 'Happy Kitties', previewColor: '#FFF1E6' },
+  { id: 'kitty-paws', name: 'Kitty Paws', previewColor: '#FFE5D9' },
+  { id: 'leopard-pastel', name: 'Pastel Leopard', previewColor: '#FFD6E8' },
+  { id: 'zebra-rainbow', name: 'Rainbow Zebra', previewColor: '#C084FC' },
+  { id: 'sparkle-gems', name: 'Sparkle Gems', previewColor: '#4C1D95' },
+  { id: 'ribbon-bows', name: 'Ribbon Bows', previewColor: '#FFE4F0' },
   { id: 'glitter-gold-pat', name: 'Gold Glitter', previewColor: '#FFD54F' },
   { id: 'glitter-pink-pat', name: 'Pink Glitter', previewColor: '#FF6BB5' },
+  { id: 'glitter-purple-pat', name: 'Purple Glitter', previewColor: '#A855F7' },
+  { id: 'glitter-aqua-pat', name: 'Aqua Glitter', previewColor: '#14B8A6' },
   { id: 'galaxy', name: 'Galaxy Swirl', previewColor: '#2E1A6B' },
+  { id: 'starry-night', name: 'Starry Night', previewColor: '#3B2F9F' },
+  { id: 'magic-stars', name: 'Magic Stars', previewColor: '#7C4DFF' },
+  { id: 'sky-clouds', name: 'Fluffy Clouds', previewColor: '#69C8FF' },
+  { id: 'sunshine-rays', name: 'Happy Suns', previewColor: '#7DD3FC' },
+  { id: 'cherry-blossoms', name: 'Cherry Blossoms', previewColor: '#BAE6FD' },
+  { id: 'ladybugs', name: 'Meadow Ladybugs', previewColor: '#A3E635' },
+  { id: 'grass', name: 'Grass Tufts', previewColor: '#8CE01A' },
+  { id: 'ocean-bubbles', name: 'Ocean Bubbles', previewColor: '#00C8E8' },
+  { id: 'sea-shells', name: 'Sea Shells', previewColor: '#CCFBF1' },
+  { id: 'rainbow-waves', name: 'Rainbow Waves', previewColor: '#FFD6E7' },
+  { id: 'rainbow-stripes', name: 'Rainbow Stripes', previewColor: '#FF9EC7' },
+  { id: 'pastel-chevron', name: 'Pastel Zigzag', previewColor: '#FFE066' },
+  { id: 'candy-stripes', name: 'Candy Stripes', previewColor: '#FF9EC7' },
+  { id: 'pink-gingham', name: 'Berry Gingham', previewColor: '#FFB6D9' },
   { id: 'gingham', name: 'Sunny Gingham', previewColor: '#FFE066' },
   { id: 'watermelon', name: 'Watermelon', previewColor: '#FF6E6C' },
   { id: 'tie-dye', name: 'Tie-Dye', previewColor: '#D6B4FC' }
@@ -156,12 +180,525 @@ function miniPaw(ctx, cx, cy, s, color) {
   }
 }
 
+function drawWrapped(S, x, y, margin, drawFn) {
+  const xs = [x];
+  const ys = [y];
+  if (x < margin) xs.push(x + S);
+  if (x > S - margin) xs.push(x - S);
+  if (y < margin) ys.push(y + S);
+  if (y > S - margin) ys.push(y - S);
+  for (const wx of xs) {
+    for (const wy of ys) {
+      drawFn(wx, wy);
+    }
+  }
+}
+
+function miniCrown(ctx, cx, cy, s, jewelColor = '#FF2E93') {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.fillStyle = '#FFD600';
+  ctx.strokeStyle = '#C27803';
+  ctx.lineWidth = 1.6;
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.85, s * 0.45);
+  ctx.lineTo(-s * 0.98, -s * 0.35);
+  ctx.lineTo(-s * 0.42, s * 0.02);
+  ctx.lineTo(0, -s * 0.62);
+  ctx.lineTo(s * 0.42, s * 0.02);
+  ctx.lineTo(s * 0.98, -s * 0.35);
+  ctx.lineTo(s * 0.85, s * 0.45);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#FFF176';
+  ctx.fillRect(-s * 0.78, s * 0.24, s * 1.56, s * 0.16);
+  ctx.fillStyle = jewelColor;
+  ctx.beginPath();
+  ctx.arc(0, s * 0.14, s * 0.16, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.beginPath();
+  ctx.arc(-s * 0.96, -s * 0.38, s * 0.12, 0, Math.PI * 2);
+  ctx.arc(0, -s * 0.66, s * 0.14, 0, Math.PI * 2);
+  ctx.arc(s * 0.96, -s * 0.38, s * 0.12, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function miniGem(ctx, cx, cy, s, mainColor, lightColor, darkColor) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.fillStyle = mainColor;
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.52, -s * 0.48);
+  ctx.lineTo(s * 0.52, -s * 0.48);
+  ctx.lineTo(s * 0.92, -s * 0.06);
+  ctx.lineTo(0, s * 0.82);
+  ctx.lineTo(-s * 0.92, -s * 0.06);
+  ctx.closePath();
+  ctx.fill();
+  // Top left facet highlight
+  ctx.fillStyle = lightColor;
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.52, -s * 0.48);
+  ctx.lineTo(s * 0.2, -s * 0.48);
+  ctx.lineTo(-s * 0.28, -s * 0.06);
+  ctx.lineTo(-s * 0.92, -s * 0.06);
+  ctx.closePath();
+  ctx.fill();
+  // Bottom right shadow facet
+  ctx.fillStyle = darkColor;
+  ctx.beginPath();
+  ctx.moveTo(s * 0.28, -s * 0.06);
+  ctx.lineTo(s * 0.92, -s * 0.06);
+  ctx.lineTo(0, s * 0.82);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.8)';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.92, -s * 0.06);
+  ctx.lineTo(s * 0.92, -s * 0.06);
+  ctx.moveTo(-s * 0.34, -s * 0.06);
+  ctx.lineTo(0, s * 0.82);
+  ctx.moveTo(s * 0.34, -s * 0.06);
+  ctx.lineTo(0, s * 0.82);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function miniBow(ctx, cx, cy, s, color, knotColor) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.bezierCurveTo(-s * 0.45, -s * 0.8, -s * 1.15, -s * 0.45, -s * 1.0, s * 0.1);
+  ctx.bezierCurveTo(-s * 1.12, s * 0.55, -s * 0.42, s * 0.72, 0, 0.1);
+  ctx.closePath();
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.bezierCurveTo(s * 0.45, -s * 0.8, s * 1.15, -s * 0.45, s * 1.0, s * 0.1);
+  ctx.bezierCurveTo(s * 1.12, s * 0.55, s * 0.42, s * 0.72, 0, 0.1);
+  ctx.closePath();
+  ctx.fill();
+  // Ribbon tails
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.1, s * 0.15);
+  ctx.lineTo(-s * 0.58, s * 0.92);
+  ctx.lineTo(-s * 0.25, s * 0.78);
+  ctx.lineTo(-s * 0.02, s * 0.22);
+  ctx.closePath();
+  ctx.moveTo(s * 0.1, s * 0.15);
+  ctx.lineTo(s * 0.58, s * 0.92);
+  ctx.lineTo(s * 0.25, s * 0.78);
+  ctx.lineTo(s * 0.02, s * 0.22);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = knotColor;
+  ctx.beginPath();
+  ctx.roundRect(-s * 0.24, -s * 0.24, s * 0.48, s * 0.48, s * 0.16);
+  ctx.fill();
+  ctx.restore();
+}
+
+function miniStrawberry(ctx, cx, cy, s, rot = 0) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(rot);
+  ctx.fillStyle = '#F43F5E';
+  ctx.beginPath();
+  ctx.moveTo(0, s * 0.92);
+  ctx.bezierCurveTo(-s * 0.95, s * 0.42, -s * 0.92, -s * 0.56, 0, -s * 0.52);
+  ctx.bezierCurveTo(s * 0.92, -s * 0.56, s * 0.95, s * 0.42, 0, s * 0.92);
+  ctx.fill();
+  // Gloss highlight
+  ctx.fillStyle = 'rgba(255,255,255,0.28)';
+  ctx.beginPath();
+  ctx.ellipse(-s * 0.34, -s * 0.08, s * 0.14, s * 0.28, 0.25, 0, Math.PI * 2);
+  ctx.fill();
+  // Leafy calyx
+  ctx.fillStyle = '#22C55E';
+  ctx.beginPath();
+  ctx.moveTo(0, -s * 0.45);
+  ctx.lineTo(-s * 0.56, -s * 0.72);
+  ctx.lineTo(-s * 0.24, -s * 0.36);
+  ctx.lineTo(0, -s * 0.85);
+  ctx.lineTo(s * 0.24, -s * 0.36);
+  ctx.lineTo(s * 0.56, -s * 0.72);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#FDE047';
+  const seeds = [[-0.32, -0.1], [0, -0.18], [0.34, -0.08], [-0.26, 0.24], [0.22, 0.22], [0, 0.48]];
+  for (const [sx, sy] of seeds) {
+    ctx.beginPath();
+    ctx.ellipse(sx * s, sy * s, s * 0.075, s * 0.11, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function miniCupcake(ctx, cx, cy, s, frostingColor, wrapperColor) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  // Wrapper
+  ctx.fillStyle = wrapperColor;
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.68, s * 0.05);
+  ctx.lineTo(s * 0.68, s * 0.05);
+  ctx.lineTo(s * 0.46, s * 0.82);
+  ctx.lineTo(-s * 0.46, s * 0.82);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+  ctx.lineWidth = 1.8;
+  for (const lx of [-0.32, 0, 0.32]) {
+    ctx.beginPath();
+    ctx.moveTo(lx * s, s * 0.08);
+    ctx.lineTo(lx * s * 0.72, s * 0.8);
+    ctx.stroke();
+  }
+  // Frosting swirl
+  ctx.fillStyle = frostingColor;
+  ctx.beginPath();
+  ctx.arc(-s * 0.42, s * 0.02, s * 0.34, 0, Math.PI * 2);
+  ctx.arc(s * 0.42, s * 0.02, s * 0.34, 0, Math.PI * 2);
+  ctx.arc(0, -s * 0.1, s * 0.48, 0, Math.PI * 2);
+  ctx.arc(0, -s * 0.42, s * 0.28, 0, Math.PI * 2);
+  ctx.fill();
+  // Cherry on top
+  ctx.fillStyle = '#F43F5E';
+  ctx.beginPath();
+  ctx.arc(0, -s * 0.68, s * 0.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.beginPath();
+  ctx.arc(-s * 0.07, -s * 0.74, s * 0.06, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function miniIceCream(ctx, cx, cy, s, scoopColor, rot = 0) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(rot);
+  // Waffle cone
+  ctx.fillStyle = '#EAB37E';
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.48, -s * 0.04);
+  ctx.lineTo(s * 0.48, -s * 0.04);
+  ctx.lineTo(0, s * 0.96);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#C68642';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.32, s * 0.26);
+  ctx.lineTo(s * 0.32, s * 0.26);
+  ctx.moveTo(-s * 0.16, s * 0.56);
+  ctx.lineTo(s * 0.16, s * 0.56);
+  ctx.stroke();
+  // Scoop
+  ctx.fillStyle = scoopColor;
+  ctx.beginPath();
+  ctx.arc(0, -s * 0.28, s * 0.54, 0, Math.PI * 2);
+  ctx.arc(-s * 0.34, -s * 0.04, s * 0.2, 0, Math.PI * 2);
+  ctx.arc(s * 0.34, -s * 0.04, s * 0.2, 0, Math.PI * 2);
+  ctx.fill();
+  // Sprinkles
+  const spCols = ['#FF2E93', '#FFD600', '#38B6FF', '#FFFFFF'];
+  const spPts = [[-0.22, -0.46], [0.16, -0.52], [-0.04, -0.26], [0.24, -0.2], [-0.26, -0.18]];
+  spPts.forEach(([px, py], i) => {
+    ctx.fillStyle = spCols[i % spCols.length];
+    ctx.beginPath();
+    ctx.roundRect(px * s - 2.5, py * s - 1.2, 5, 2.4, 1.2);
+    ctx.fill();
+  });
+  ctx.restore();
+}
+
+function miniLollipop(ctx, cx, cy, s, c1, c2, rot = 0) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(rot);
+  ctx.strokeStyle = '#FFFFFF';
+  ctx.lineWidth = s * 0.18;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(0, s * 0.18);
+  ctx.lineTo(0, s * 0.96);
+  ctx.stroke();
+  ctx.fillStyle = c1;
+  ctx.beginPath();
+  ctx.arc(0, -s * 0.2, s * 0.58, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = c2;
+  ctx.lineWidth = s * 0.14;
+  ctx.beginPath();
+  for (let i = 0; i < 36; i++) {
+    const t = i / 35;
+    const ang = t * Math.PI * 4.5;
+    const rad = t * s * 0.48;
+    const px = Math.cos(ang) * rad;
+    const py = -s * 0.2 + Math.sin(ang) * rad;
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+function miniShell(ctx, cx, cy, s, color, rot = 0) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(rot);
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(0, s * 0.62);
+  ctx.arc(0, s * 0.1, s * 0.72, Math.PI * 0.85, Math.PI * 2.15, false);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+  ctx.lineWidth = 1.6;
+  for (const ang of [-1.05, -0.52, 0, 0.52, 1.05]) {
+    ctx.beginPath();
+    ctx.moveTo(0, s * 0.54);
+    ctx.lineTo(Math.sin(ang) * s * 0.68, s * 0.1 - Math.cos(ang) * s * 0.68);
+    ctx.stroke();
+  }
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.roundRect(-s * 0.26, s * 0.48, s * 0.52, s * 0.2, 3);
+  ctx.fill();
+  ctx.restore();
+}
+
+function miniKittyFace(ctx, cx, cy, s, furColor, earColor = '#FF80BF') {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.fillStyle = furColor;
+  // Ears
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.7, -s * 0.1);
+  ctx.lineTo(-s * 0.74, -s * 0.82);
+  ctx.lineTo(-s * 0.18, -s * 0.45);
+  ctx.closePath();
+  ctx.moveTo(s * 0.7, -s * 0.1);
+  ctx.lineTo(s * 0.74, -s * 0.82);
+  ctx.lineTo(s * 0.18, -s * 0.45);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = earColor;
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.56, -s * 0.22);
+  ctx.lineTo(-s * 0.6, -s * 0.62);
+  ctx.lineTo(-s * 0.28, -s * 0.4);
+  ctx.closePath();
+  ctx.moveTo(s * 0.56, -s * 0.22);
+  ctx.lineTo(s * 0.6, -s * 0.62);
+  ctx.lineTo(s * 0.28, -s * 0.4);
+  ctx.closePath();
+  ctx.fill();
+  // Head
+  ctx.fillStyle = furColor;
+  ctx.strokeStyle = '#6B4258';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, s * 0.78, s * 0.62, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  // Cheeks & eyes
+  ctx.fillStyle = '#FFB3D9';
+  ctx.beginPath();
+  ctx.ellipse(-s * 0.42, s * 0.16, s * 0.14, s * 0.09, 0, 0, Math.PI * 2);
+  ctx.ellipse(s * 0.42, s * 0.16, s * 0.14, s * 0.09, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#2D2D3A';
+  ctx.beginPath();
+  ctx.arc(-s * 0.28, -s * 0.05, s * 0.09, 0, Math.PI * 2);
+  ctx.arc(s * 0.28, -s * 0.05, s * 0.09, 0, Math.PI * 2);
+  ctx.fill();
+  // Nose & smile
+  ctx.fillStyle = '#FF4D94';
+  ctx.beginPath();
+  ctx.arc(0, s * 0.08, s * 0.08, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#2D2D3A';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.16, s * 0.2);
+  ctx.quadraticCurveTo(-s * 0.06, s * 0.3, 0, s * 0.16);
+  ctx.quadraticCurveTo(s * 0.06, s * 0.3, s * 0.16, s * 0.2);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function miniLadybug(ctx, cx, cy, s, rot = 0) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(rot);
+  // Head
+  ctx.fillStyle = '#1E1B2E';
+  ctx.beginPath();
+  ctx.arc(0, -s * 0.48, s * 0.34, 0, Math.PI * 2);
+  ctx.fill();
+  // Antennae
+  ctx.strokeStyle = '#1E1B2E';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.14, -s * 0.72);
+  ctx.lineTo(-s * 0.36, -s * 0.96);
+  ctx.moveTo(s * 0.14, -s * 0.72);
+  ctx.lineTo(s * 0.36, -s * 0.96);
+  ctx.stroke();
+  // Red shell
+  ctx.fillStyle = '#EF4444';
+  ctx.beginPath();
+  ctx.ellipse(0, s * 0.12, s * 0.56, s * 0.64, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // Center seam & spots
+  ctx.strokeStyle = '#1E1B2E';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(0, -s * 0.5);
+  ctx.lineTo(0, s * 0.74);
+  ctx.stroke();
+  ctx.fillStyle = '#1E1B2E';
+  for (const [dx, dy] of [[-0.28, -0.1], [0.28, -0.1], [-0.26, 0.32], [0.26, 0.32]]) {
+    ctx.beginPath();
+    ctx.arc(dx * s, dy * s, s * 0.12, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // Tiny white eyes
+  ctx.fillStyle = '#FFFFFF';
+  ctx.beginPath();
+  ctx.arc(-s * 0.14, -s * 0.54, s * 0.08, 0, Math.PI * 2);
+  ctx.arc(s * 0.14, -s * 0.54, s * 0.08, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function miniSakura(ctx, cx, cy, r, rot = 0) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(rot);
+  ctx.fillStyle = '#FFBCD9';
+  for (let i = 0; i < 5; i++) {
+    const a = (i * Math.PI * 2) / 5 - Math.PI / 2;
+    ctx.save();
+    ctx.rotate(a);
+    ctx.beginPath();
+    ctx.ellipse(0, -r * 0.54, r * 0.36, r * 0.52, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.fillStyle = '#FFE4F0';
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 0.42, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#F59E0B';
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 0.22, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function miniRainbowArc(ctx, cx, cy, r, withClouds = true) {
+  const bands = ['#FF5CA8', '#FFA726', '#FFE066', '#5CE1A6', '#5CB8FF', '#B388FF'];
+  const lw = r * 0.135;
+  ctx.save();
+  ctx.lineCap = 'butt';
+  bands.forEach((col, i) => {
+    ctx.strokeStyle = col;
+    ctx.lineWidth = lw + 0.6;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r - i * lw, Math.PI, 0, false);
+    ctx.stroke();
+  });
+  if (withClouds) {
+    ctx.fillStyle = '#FFFFFF';
+    for (const side of [-1, 1]) {
+      const bx = cx + side * (r - lw * 2.4);
+      ctx.beginPath();
+      ctx.arc(bx - r * 0.2, cy + 2, r * 0.22, 0, Math.PI * 2);
+      ctx.arc(bx, cy - r * 0.08, r * 0.27, 0, Math.PI * 2);
+      ctx.arc(bx + r * 0.2, cy + 2, r * 0.22, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
+function miniUnicornHorn(ctx, cx, cy, s, rot = 0.28) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(rot);
+  ctx.fillStyle = '#FFD600';
+  ctx.strokeStyle = '#D97706';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(0, -s * 1.0);
+  ctx.lineTo(s * 0.34, s * 0.68);
+  ctx.lineTo(-s * 0.34, s * 0.68);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.strokeStyle = '#FFF9C4';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.14, -s * 0.42);
+  ctx.lineTo(s * 0.18, -s * 0.22);
+  ctx.moveTo(-s * 0.22, -s * 0.04);
+  ctx.lineTo(s * 0.24, s * 0.18);
+  ctx.moveTo(-s * 0.28, s * 0.32);
+  ctx.lineTo(s * 0.3, s * 0.54);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function miniSun(ctx, cx, cy, r) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.strokeStyle = '#FFB300';
+  ctx.lineWidth = Math.max(2.2, r * 0.22);
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 8; i++) {
+    const a = (i * Math.PI * 2) / 8;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a) * r * 1.2, Math.sin(a) * r * 1.2);
+    ctx.lineTo(Math.cos(a) * r * 1.62, Math.sin(a) * r * 1.62);
+    ctx.stroke();
+  }
+  ctx.fillStyle = '#FFD600';
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#FFF59D';
+  ctx.beginPath();
+  ctx.arc(-r * 0.25, -r * 0.25, r * 0.45, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#78350F';
+  ctx.beginPath();
+  ctx.arc(-r * 0.28, -r * 0.08, r * 0.12, 0, Math.PI * 2);
+  ctx.arc(r * 0.28, -r * 0.08, r * 0.12, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#78350F';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.arc(0, r * 0.08, r * 0.26, 0.2, Math.PI - 0.2);
+  ctx.stroke();
+  ctx.restore();
+}
+
 const patternCache = new Map();
 const patternPreviewCache = new Map();
 
 export function getPatternCanvas(patternId) {
   if (patternCache.has(patternId)) return patternCache.get(patternId);
-  const S = 128;
+  const S = patternId === 'rainbow-stripes' ? 120 : patternId === 'dragon-scales' ? 144 : 128;
   const c = document.createElement('canvas');
   c.width = S;
   c.height = S;
@@ -490,6 +1027,482 @@ export function getPatternCanvas(patternId) {
       for (const [x, y] of seeds) {
         ctx.beginPath();
         ctx.ellipse(x, y, 4.5, 8.5, 0.25, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      break;
+    }
+    case 'glitter-rainbow-pat': {
+      const grad = ctx.createLinearGradient(0, 0, S, S);
+      grad.addColorStop(0.0, '#FF9EC7');
+      grad.addColorStop(0.2, '#FFE066');
+      grad.addColorStop(0.4, '#6EE7B7');
+      grad.addColorStop(0.6, '#7DD3FC');
+      grad.addColorStop(0.8, '#C084FC');
+      grad.addColorStop(1.0, '#FF9EC7');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, S, S);
+      const rcols = ['#FFFFFF', '#FFF59D', '#FF80BF', '#7DD3FC', '#C084FC', '#6EE7B7'];
+      for (let i = 0; i < 170; i++) {
+        const px = rnd() * S;
+        const py = rnd() * S;
+        const pr = 1.4 + rnd() * 2.9;
+        const col = rcols[i % rcols.length];
+        const alpha = 0.55 + rnd() * 0.45;
+        drawWrapped(S, px, py, 5, (wx, wy) => {
+          ctx.fillStyle = col;
+          ctx.globalAlpha = alpha;
+          ctx.beginPath();
+          ctx.arc(wx, wy, pr, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+      ctx.globalAlpha = 1;
+      for (const [sx, sy, sr, ir] of [[28, 30, 11, 3.2], [96, 86, 12, 3.5], [88, 22, 8, 2.3], [26, 98, 7.5, 2.1]]) {
+        drawWrapped(S, sx, sy, 14, (wx, wy) => miniStar(ctx, wx, wy, sr, ir, '#FFFFFF', 4));
+      }
+      break;
+    }
+    case 'glitter-purple-pat': {
+      ctx.fillStyle = '#9333EA';
+      ctx.fillRect(0, 0, S, S);
+      const cols = ['#E9D5FF', '#C084FC', '#F5D0FE', '#FFFFFF', '#7E22CE'];
+      for (let i = 0; i < 160; i++) {
+        const px = rnd() * S;
+        const py = rnd() * S;
+        const pr = 1.5 + rnd() * 3;
+        const col = cols[i % cols.length];
+        const alpha = 0.5 + rnd() * 0.5;
+        drawWrapped(S, px, py, 5, (wx, wy) => {
+          ctx.fillStyle = col;
+          ctx.globalAlpha = alpha;
+          ctx.beginPath();
+          ctx.arc(wx, wy, pr, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+      ctx.globalAlpha = 1;
+      miniStar(ctx, 32, 36, 11, 3.2, '#FFFFFF', 4);
+      miniStar(ctx, 98, 92, 10, 2.8, '#FFF59D', 4);
+      miniStar(ctx, 88, 26, 7.5, 2.2, '#FFFFFF', 4);
+      break;
+    }
+    case 'glitter-aqua-pat': {
+      ctx.fillStyle = '#06B6D4';
+      ctx.fillRect(0, 0, S, S);
+      const cols = ['#A5F3FC', '#67E8F9', '#99F6E4', '#FFFFFF', '#0891B2'];
+      for (let i = 0; i < 160; i++) {
+        const px = rnd() * S;
+        const py = rnd() * S;
+        const pr = 1.5 + rnd() * 3;
+        const col = cols[i % cols.length];
+        const alpha = 0.5 + rnd() * 0.5;
+        drawWrapped(S, px, py, 5, (wx, wy) => {
+          ctx.fillStyle = col;
+          ctx.globalAlpha = alpha;
+          ctx.beginPath();
+          ctx.arc(wx, wy, pr, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+      ctx.globalAlpha = 1;
+      miniStar(ctx, 30, 34, 11, 3.2, '#FFFFFF', 4);
+      miniStar(ctx, 96, 88, 12, 3.4, '#FFFFFF', 4);
+      miniStar(ctx, 86, 26, 7, 2.1, '#E0F7FA', 4);
+      break;
+    }
+    case 'unicorn-magic': {
+      ctx.fillStyle = '#E9D5FF';
+      ctx.fillRect(0, 0, S, S);
+      drawWrapped(S, 32, 36, 24, (wx, wy) => miniUnicornHorn(ctx, wx, wy, 19, 0.25));
+      drawWrapped(S, 98, 98, 24, (wx, wy) => miniUnicornHorn(ctx, wx, wy, 17, -0.25));
+      drawWrapped(S, 96, 40, 26, (wx, wy) => miniRainbowArc(ctx, wx, wy, 19, true));
+      drawWrapped(S, 30, 102, 26, (wx, wy) => miniRainbowArc(ctx, wx, wy, 18, true));
+      for (const [sx, sy, sr, col] of [
+        [64, 18, 7, '#FFFFFF'], [18, 66, 6.5, '#FFD600'],
+        [66, 66, 8.5, '#FFFFFF'], [114, 66, 6, '#FFD600'], [64, 114, 7, '#FFFFFF']
+      ]) {
+        drawWrapped(S, sx, sy, 10, (wx, wy) => miniStar(ctx, wx, wy, sr, sr * 0.3, col, 4));
+      }
+      break;
+    }
+    case 'fairy-sparkles': {
+      const grad = ctx.createLinearGradient(0, 0, 0, S);
+      grad.addColorStop(0.0, '#F472B6');
+      grad.addColorStop(0.36, '#A855F7');
+      grad.addColorStop(0.68, '#6366F1');
+      grad.addColorStop(1.0, '#F472B6');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, S, S);
+      // Seamless sine-wave fairy dust trails
+      for (const [baseY, phase, amp, dotCol] of [[34, 0, 16, '#FFF59D'], [96, Math.PI, 15, '#FFFFFF']]) {
+        for (let i = 0; i < 16; i++) {
+          const px = (i / 16) * S;
+          const py = baseY + Math.sin((px / S) * Math.PI * 2 + phase) * amp;
+          const r = 2.2 + (i % 3) * 1.1;
+          drawWrapped(S, px, py, 10, (wx, wy) => {
+            ctx.fillStyle = 'rgba(255,255,255,0.28)';
+            ctx.beginPath();
+            ctx.arc(wx, wy, r * 2.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = dotCol;
+            ctx.beginPath();
+            ctx.arc(wx, wy, r, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        }
+      }
+      for (const [sx, sy, sr, col] of [[24, 64, 10, '#FFF59D'], [90, 26, 9, '#FFFFFF'], [66, 98, 10, '#FFE4F2'], [114, 70, 7, '#FFFFFF']]) {
+        drawWrapped(S, sx, sy, 12, (wx, wy) => miniStar(ctx, wx, wy, sr, sr * 0.28, col, 4));
+      }
+      break;
+    }
+    case 'pastel-rainbows': {
+      ctx.fillStyle = '#EFF6FF';
+      ctx.fillRect(0, 0, S, S);
+      drawWrapped(S, 32, 46, 30, (wx, wy) => miniRainbowArc(ctx, wx, wy, 22, true));
+      drawWrapped(S, 96, 46, 30, (wx, wy) => miniRainbowArc(ctx, wx, wy, 22, true));
+      drawWrapped(S, 0, 110, 30, (wx, wy) => miniRainbowArc(ctx, wx, wy, 22, true));
+      drawWrapped(S, 64, 110, 30, (wx, wy) => miniRainbowArc(ctx, wx, wy, 22, true));
+      const dots = [[64, 18, '#FF80BF'], [12, 64, '#FFE066'], [116, 68, '#7DD3FC'], [34, 80, '#C084FC'], [98, 82, '#6EE7B7']];
+      for (const [dx, dy, col] of dots) {
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.arc(dx, dy, 3.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      break;
+    }
+    case 'princess-crowns': {
+      ctx.fillStyle = '#F5D0FE';
+      ctx.fillRect(0, 0, S, S);
+      drawWrapped(S, 32, 34, 22, (wx, wy) => miniCrown(ctx, wx, wy, 19, '#FF2E93'));
+      drawWrapped(S, 96, 34, 22, (wx, wy) => miniCrown(ctx, wx, wy, 16, '#38BDF8'));
+      drawWrapped(S, 96, 98, 22, (wx, wy) => miniCrown(ctx, wx, wy, 19, '#A855F7'));
+      drawWrapped(S, 32, 98, 22, (wx, wy) => miniCrown(ctx, wx, wy, 16, '#FF6BB5'));
+      for (const [sx, sy, sr] of [[64, 18, 6], [64, 66, 8], [12, 66, 5.5], [116, 66, 5.5], [64, 116, 6]]) {
+        drawWrapped(S, sx, sy, 10, (wx, wy) => miniStar(ctx, wx, wy, sr, sr * 0.28, '#FFFFFF', 4));
+      }
+      break;
+    }
+    case 'sparkle-gems': {
+      ctx.fillStyle = '#3B1D82';
+      ctx.fillRect(0, 0, S, S);
+      const gems = [
+        [30, 32, 17, '#38BDF8', '#BAE6FD', '#0284C7'],
+        [96, 34, 15, '#FF4D94', '#FBCFE8', '#BE185D'],
+        [96, 98, 17, '#34D399', '#A7F3D0', '#059669'],
+        [32, 98, 15, '#FACC15', '#FEF08A', '#CA8A04']
+      ];
+      for (const [gx, gy, gs, m, l, d] of gems) {
+        drawWrapped(S, gx, gy, 20, (wx, wy) => miniGem(ctx, wx, wy, gs, m, l, d));
+      }
+      for (const [sx, sy, sr] of [[64, 64, 8], [64, 14, 5.5], [12, 64, 5.5], [116, 64, 5.5], [64, 116, 5.5]]) {
+        drawWrapped(S, sx, sy, 10, (wx, wy) => miniStar(ctx, wx, wy, sr, sr * 0.28, '#FFFFFF', 4));
+      }
+      break;
+    }
+    case 'ribbon-bows': {
+      ctx.fillStyle = '#FFE4F0';
+      ctx.fillRect(0, 0, S, S);
+      drawWrapped(S, 32, 30, 22, (wx, wy) => miniBow(ctx, wx, wy, 17, '#FF4D94', '#FF99C8'));
+      drawWrapped(S, 96, 34, 22, (wx, wy) => miniBow(ctx, wx, wy, 15, '#C084FC', '#F5D0FE'));
+      drawWrapped(S, 96, 94, 22, (wx, wy) => miniBow(ctx, wx, wy, 17, '#34D399', '#A7F3D0'));
+      drawWrapped(S, 32, 98, 22, (wx, wy) => miniBow(ctx, wx, wy, 15, '#FACC15', '#FEF08A'));
+      ctx.fillStyle = '#FFFFFF';
+      for (const [dx, dy] of [[64, 16], [10, 64], [64, 64], [118, 64], [64, 116]]) {
+        ctx.beginPath();
+        ctx.arc(dx, dy, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      break;
+    }
+    case 'pink-gingham': {
+      ctx.fillStyle = '#FFF5FA';
+      ctx.fillRect(0, 0, S, S);
+      ctx.fillStyle = 'rgba(255, 107, 181, 0.36)';
+      ctx.fillRect(0, 0, 64, S);
+      ctx.fillRect(0, 0, S, 64);
+      ctx.fillStyle = 'rgba(255, 46, 147, 0.28)';
+      ctx.fillRect(0, 0, 64, 64);
+      break;
+    }
+    case 'rainbow-stripes': {
+      // S = 120; 6 colors * 20px = 120px diagonal period tiles seamlessly in both axes
+      const cols = ['#FF80BF', '#FFA726', '#FFE066', '#6EE7B7', '#60A5FA', '#C084FC'];
+      const bandW = 20;
+      ctx.fillStyle = cols[0];
+      ctx.fillRect(0, 0, S, S);
+      for (let k = -S; k < S * 2; k += bandW) {
+        const idx = (((k / bandW) % cols.length) + cols.length) % cols.length;
+        ctx.fillStyle = cols[idx];
+        ctx.beginPath();
+        ctx.moveTo(k - 0.5, 0);
+        ctx.lineTo(k + bandW + 0.5, 0);
+        ctx.lineTo(k + bandW - S + 0.5, S);
+        ctx.lineTo(k - S - 0.5, S);
+        ctx.closePath();
+        ctx.fill();
+      }
+      break;
+    }
+    case 'pastel-chevron': {
+      // S = 128; 4 bands * 32px tall, horizontal period 32px (4 peaks across)
+      const bands = ['#FF9EC7', '#FFE066', '#6EE7B7', '#7DD3FC'];
+      ctx.fillStyle = bands[0];
+      ctx.fillRect(0, 0, S, S);
+      const bandH = 32;
+      const amp = 12;
+      for (let row = -1; row < 5; row++) {
+        const y0 = row * bandH;
+        const col = bands[((row % bands.length) + bands.length) % bands.length];
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.moveTo(0, y0);
+        for (let x = 0; x < S; x += 32) {
+          ctx.lineTo(x + 16, y0 + amp);
+          ctx.lineTo(x + 32, y0);
+        }
+        ctx.lineTo(S, y0 + bandH + amp + 2);
+        ctx.lineTo(0, y0 + bandH + amp + 2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(0, y0);
+        for (let x = 0; x < S; x += 32) {
+          ctx.lineTo(x + 16, y0 + amp);
+          ctx.lineTo(x + 32, y0);
+        }
+        ctx.stroke();
+      }
+      break;
+    }
+    case 'strawberries': {
+      ctx.fillStyle = '#FFF9E6';
+      ctx.fillRect(0, 0, S, S);
+      drawWrapped(S, 32, 34, 22, (wx, wy) => miniStrawberry(ctx, wx, wy, 19, -0.18));
+      drawWrapped(S, 96, 30, 22, (wx, wy) => miniStrawberry(ctx, wx, wy, 16, 0.22));
+      drawWrapped(S, 96, 98, 22, (wx, wy) => miniStrawberry(ctx, wx, wy, 19, 0.16));
+      drawWrapped(S, 30, 96, 22, (wx, wy) => miniStrawberry(ctx, wx, wy, 16, -0.22));
+      miniDaisy(ctx, 64, 64, 8);
+      miniDaisy(ctx, 64, 8, 6);
+      miniDaisy(ctx, 64, 120, 6);
+      break;
+    }
+    case 'cupcakes': {
+      ctx.fillStyle = '#E6FFF7';
+      ctx.fillRect(0, 0, S, S);
+      drawWrapped(S, 32, 34, 22, (wx, wy) => miniCupcake(ctx, wx, wy, 20, '#FF9EC7', '#60A5FA'));
+      drawWrapped(S, 96, 36, 22, (wx, wy) => miniCupcake(ctx, wx, wy, 18, '#C084FC', '#FFE066'));
+      drawWrapped(S, 96, 98, 22, (wx, wy) => miniCupcake(ctx, wx, wy, 20, '#7DD3FC', '#FF80BF'));
+      drawWrapped(S, 32, 98, 22, (wx, wy) => miniCupcake(ctx, wx, wy, 18, '#FDE047', '#F472B6'));
+      for (const [dx, dy, col] of [[64, 16, '#FF4081'], [12, 64, '#38BDF8'], [64, 66, '#FFD600'], [116, 66, '#C084FC'], [64, 118, '#FF7F11']]) {
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.arc(dx, dy, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      break;
+    }
+    case 'ice-cream': {
+      ctx.fillStyle = '#FFF0F6';
+      ctx.fillRect(0, 0, S, S);
+      drawWrapped(S, 32, 34, 24, (wx, wy) => miniIceCream(ctx, wx, wy, 21, '#FF85C0', -0.15));
+      drawWrapped(S, 96, 34, 24, (wx, wy) => miniIceCream(ctx, wx, wy, 18, '#6EE7B7', 0.18));
+      drawWrapped(S, 96, 96, 24, (wx, wy) => miniIceCream(ctx, wx, wy, 21, '#7DD3FC', -0.12));
+      drawWrapped(S, 32, 98, 24, (wx, wy) => miniIceCream(ctx, wx, wy, 18, '#FFF176', 0.14));
+      for (const [sx, sy, col] of [[64, 64, '#FFD600'], [64, 14, '#FF80BF'], [12, 66, '#C084FC'], [116, 66, '#38BDF8']]) {
+        miniStar(ctx, sx, sy, 6, 2.2, col, 4);
+      }
+      break;
+    }
+    case 'lollipops': {
+      ctx.fillStyle = '#F5F0FF';
+      ctx.fillRect(0, 0, S, S);
+      drawWrapped(S, 32, 34, 24, (wx, wy) => miniLollipop(ctx, wx, wy, 20, '#FF80BF', '#FFFFFF', -0.25));
+      drawWrapped(S, 96, 34, 24, (wx, wy) => miniLollipop(ctx, wx, wy, 18, '#38BDF8', '#FFFFFF', 0.25));
+      drawWrapped(S, 96, 96, 24, (wx, wy) => miniLollipop(ctx, wx, wy, 20, '#FACC15', '#FB923C', 0.2));
+      drawWrapped(S, 32, 98, 24, (wx, wy) => miniLollipop(ctx, wx, wy, 18, '#A855F7', '#FBCFE8', -0.2));
+      for (const [dx, dy, col] of [[64, 16, '#FF4D94'], [12, 66, '#4DE8C2'], [64, 66, '#FACC15'], [116, 66, '#C084FC']]) {
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.arc(dx, dy, 3.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      break;
+    }
+    case 'leopard-pastel': {
+      ctx.fillStyle = '#FFD6E8';
+      ctx.fillRect(0, 0, S, S);
+      const rosettes = [
+        [24, 26, 13, '#C084FC', 0.3],
+        [86, 22, 12, '#38BDF8', 2.2],
+        [56, 64, 14, '#FF4D94', 1.1],
+        [114, 72, 11, '#FDE047', 4.0],
+        [22, 96, 12, '#4DE8C2', 3.1],
+        [82, 108, 13, '#FB923C', 5.2]
+      ];
+      for (const [rx, ry, rr, fillCol, ang] of rosettes) {
+        drawWrapped(S, rx, ry, 20, (wx, wy) => {
+          ctx.fillStyle = fillCol;
+          ctx.beginPath();
+          ctx.ellipse(wx, wy, rr * 0.78, rr * 0.65, ang, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#6B21A8';
+          ctx.lineWidth = 4.6;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.arc(wx, wy, rr * 0.85, ang + 0.3, ang + 2.4);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(wx, wy, rr * 0.85, ang + 3.2, ang + 5.1);
+          ctx.stroke();
+        });
+      }
+      ctx.fillStyle = '#6B21A8';
+      for (const [sx, sy, sr] of [[54, 16, 4], [14, 60, 3.8], [94, 52, 4.2], [50, 112, 3.8], [116, 22, 3.2]]) {
+        drawWrapped(S, sx, sy, 6, (wx, wy) => {
+          ctx.beginPath();
+          ctx.arc(wx, wy, sr, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+      break;
+    }
+    case 'zebra-rainbow': {
+      const grad = ctx.createLinearGradient(0, 0, 0, S);
+      grad.addColorStop(0.0, '#FF8FB8');
+      grad.addColorStop(0.2, '#FFD166');
+      grad.addColorStop(0.4, '#6EE7B7');
+      grad.addColorStop(0.6, '#60A5FA');
+      grad.addColorStop(0.8, '#C084FC');
+      grad.addColorStop(1.0, '#FF8FB8');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, S, S);
+      ctx.fillStyle = '#3B0764';
+      const stripes = [
+        [16, 7, 0.0, 6.2],
+        [48, 8.5, 1.8, 5.4],
+        [80, 7.5, 3.6, 6.0],
+        [112, 8, 5.1, 5.6]
+      ];
+      for (const [by, amp, phase, halfH] of stripes) {
+        ctx.beginPath();
+        for (let x = 0; x <= S; x += 4) {
+          const y = by + Math.sin((x / S) * Math.PI * 2 + phase) * amp - halfH * (0.7 + 0.3 * Math.cos((x / S) * Math.PI * 2));
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        for (let x = S; x >= 0; x -= 4) {
+          const y = by + Math.sin((x / S) * Math.PI * 2 + phase) * amp + halfH * (0.75 + 0.25 * Math.sin((x / S) * Math.PI * 2 + 1));
+          ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.fill();
+      }
+      break;
+    }
+    case 'ladybugs': {
+      ctx.fillStyle = '#A3E635';
+      ctx.fillRect(0, 0, S, S);
+      drawWrapped(S, 32, 34, 22, (wx, wy) => miniLadybug(ctx, wx, wy, 17, 0.45));
+      drawWrapped(S, 96, 32, 22, (wx, wy) => miniLadybug(ctx, wx, wy, 15, -0.55));
+      drawWrapped(S, 96, 98, 22, (wx, wy) => miniLadybug(ctx, wx, wy, 17, -0.3));
+      drawWrapped(S, 32, 98, 22, (wx, wy) => miniLadybug(ctx, wx, wy, 15, 0.6));
+      miniDaisy(ctx, 64, 64, 9);
+      miniDaisy(ctx, 10, 64, 6.5);
+      miniDaisy(ctx, 118, 64, 6.5);
+      break;
+    }
+    case 'kitty-faces': {
+      ctx.fillStyle = '#FFF1E6';
+      ctx.fillRect(0, 0, S, S);
+      drawWrapped(S, 32, 34, 24, (wx, wy) => miniKittyFace(ctx, wx, wy, 19, '#FFFFFF', '#FF99C8'));
+      drawWrapped(S, 96, 36, 24, (wx, wy) => miniKittyFace(ctx, wx, wy, 17, '#FFD6E8', '#FF4D94'));
+      drawWrapped(S, 96, 98, 24, (wx, wy) => miniKittyFace(ctx, wx, wy, 19, '#E9D5FF', '#A855F7'));
+      drawWrapped(S, 32, 98, 24, (wx, wy) => miniKittyFace(ctx, wx, wy, 17, '#FEF08A', '#FB923C'));
+      for (const [hx, hy] of [[64, 16], [64, 66], [64, 118], [8, 66], [120, 66]]) {
+        drawWrapped(S, hx, hy, 8, (wx, wy) => miniHeart(ctx, wx, wy, 6.5, '#FF6BB5'));
+      }
+      break;
+    }
+    case 'sea-shells': {
+      ctx.fillStyle = '#CCFBF1';
+      ctx.fillRect(0, 0, S, S);
+      drawWrapped(S, 32, 32, 22, (wx, wy) => miniShell(ctx, wx, wy, 19, '#FF9EC7', -0.2));
+      drawWrapped(S, 96, 34, 22, (wx, wy) => miniShell(ctx, wx, wy, 17, '#FDBA74', 0.25));
+      drawWrapped(S, 96, 96, 22, (wx, wy) => miniShell(ctx, wx, wy, 19, '#C084FC', 0.18));
+      drawWrapped(S, 32, 98, 22, (wx, wy) => miniShell(ctx, wx, wy, 17, '#FDE047', -0.25));
+      // Pearls & coral mini starfish
+      for (const [px, py] of [[64, 18], [64, 114], [12, 66], [116, 66]]) {
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(20,184,166,0.45)';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+      }
+      miniStar(ctx, 64, 64, 10, 4.5, '#FB7185', 5);
+      break;
+    }
+    case 'dragon-scales': {
+      // S = 144; colStep = 36 (4 cols), rowStep = 24 (6 even staggered rows)
+      ctx.fillStyle = '#FF4D94';
+      ctx.fillRect(0, 0, S, S);
+      const colors = ['#FF4D94', '#FF9F43', '#FFD600', '#4DE8C2', '#38B6FF', '#A855F7'];
+      const rad = 22;
+      for (let row = -1; row < 8; row++) {
+        for (let col = -1; col < 6; col++) {
+          const cx = col * 36 + (row % 2 === 0 ? 0 : 18);
+          const cy = row * 24;
+          const colorIdx = ((row * 2 + (col & 1)) % 6 + 6) % 6;
+          ctx.fillStyle = colors[colorIdx];
+          ctx.beginPath();
+          ctx.arc(cx, cy, rad, 0, Math.PI, false);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,0.82)';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(cx, cy, rad - 1.2, 0.1 * Math.PI, 0.9 * Math.PI, false);
+          ctx.stroke();
+        }
+      }
+      break;
+    }
+    case 'cherry-blossoms': {
+      ctx.fillStyle = '#BAE6FD';
+      ctx.fillRect(0, 0, S, S);
+      drawWrapped(S, 32, 32, 22, (wx, wy) => miniSakura(ctx, wx, wy, 19, 0.2));
+      drawWrapped(S, 96, 36, 22, (wx, wy) => miniSakura(ctx, wx, wy, 15, -0.35));
+      drawWrapped(S, 96, 98, 22, (wx, wy) => miniSakura(ctx, wx, wy, 19, 0.5));
+      drawWrapped(S, 30, 96, 22, (wx, wy) => miniSakura(ctx, wx, wy, 15, -0.15));
+      // Drifting loose petals
+      ctx.fillStyle = '#FBCFE8';
+      for (const [px, py, rot] of [[64, 16, 0.4], [64, 66, -0.5], [14, 66, 0.9], [114, 66, -0.8], [64, 114, 0.2]]) {
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(rot);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 7, 4, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      break;
+    }
+    case 'sunshine-rays': {
+      ctx.fillStyle = '#7DD3FC';
+      ctx.fillRect(0, 0, S, S);
+      drawWrapped(S, 32, 34, 26, (wx, wy) => miniSun(ctx, wx, wy, 14));
+      drawWrapped(S, 96, 98, 26, (wx, wy) => miniSun(ctx, wx, wy, 14));
+      drawWrapped(S, 98, 32, 22, (wx, wy) => miniSun(ctx, wx, wy, 10));
+      drawWrapped(S, 30, 98, 22, (wx, wy) => miniSun(ctx, wx, wy, 10));
+      ctx.fillStyle = '#FFFDE7';
+      for (const [dx, dy] of [[64, 14], [64, 64], [64, 116], [10, 64], [118, 64]]) {
+        ctx.beginPath();
+        ctx.arc(dx, dy, 3.2, 0, Math.PI * 2);
         ctx.fill();
       }
       break;

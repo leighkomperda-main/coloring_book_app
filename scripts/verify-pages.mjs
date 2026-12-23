@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { BUILTIN_PAGES, CATEGORIES } from '../src/pages/index.js';
 import { generateIdeaSvg, IDEA_PRESETS } from '../src/parent/ideaGenerator.js';
 import { AI_PROVIDERS, GEMINI_MODELS, buildColoringPrompt, sanitizeAiSvg } from '../src/parent/aiGenerator.js';
+import { PATTERN_DEFS } from '../src/engine/assets.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
@@ -124,7 +125,31 @@ if (/<script|onload=|onclick=/i.test(cleanSvg)) {
   errors++;
 }
 
+// Verify all 44 seamless procedural patterns exist with unique IDs and explicit case handlers
+const assetsSrc = fs.readFileSync(path.join(rootDir, 'src', 'engine', 'assets.js'), 'utf8');
+const patternIds = new Set();
+for (const pat of PATTERN_DEFS) {
+  if (!pat.id || patternIds.has(pat.id)) {
+    console.error(`Duplicate or missing pattern id: ${pat.id}`);
+    errors++;
+  }
+  patternIds.add(pat.id);
+  if (!pat.name || !pat.previewColor) {
+    console.error(`Missing name or previewColor on pattern ${pat.id}`);
+    errors++;
+  }
+  if (!assetsSrc.includes(`case '${pat.id}':`)) {
+    console.error(`Pattern ${pat.id} is missing an explicit switch case in src/engine/assets.js`);
+    errors++;
+  }
+}
+if (PATTERN_DEFS.length !== 44) {
+  console.error(`Expected 44 patterns, got ${PATTERN_DEFS.length}`);
+  errors++;
+}
+
 console.log(`Total built-in pages: ${BUILTIN_PAGES.length} (PNG: ${pngCount}, SVG: ${svgCount}, detailed: ${detailedCount})`);
+console.log(`Patterns verified: ${PATTERN_DEFS.length}`);
 console.log(`Categories (${CATEGORIES.length}):`, catCounts);
 console.log(`Magic Idea Maker prompts verified: ${ideaPrompts.length} + AI helpers OK`);
 console.log(`Pages dir exists: ${fs.existsSync(pagesDir)}`);

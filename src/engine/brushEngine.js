@@ -1,9 +1,10 @@
 // Interactive coloring brush, pattern roller, bucket fill, sticker stamp, eraser, and undo engine
 
 import { CANVAS_W, CANVAS_H } from './regionEngine.js';
-import { drawSticker, getPatternCanvas } from './assets.js';
+import { drawSticker, getPatternCanvas, PATTERN_DEFS } from './assets.js';
 import { sound } from '../audio/soundEngine.js';
 
+const PATTERN_COLOR_MAP = new Map(PATTERN_DEFS.map((p) => [p.id, p.previewColor]));
 const MAX_UNDO = 12;
 
 const BRUSH_SIZES = {
@@ -25,8 +26,8 @@ export class BrushEngine {
 
     this.tool = 'brush';
     this.color = { id: 'sky', type: 'solid', hex: '#38B6FF' };
-    this.patternId = 'grass';
-    this.bucketMode = 'color'; // 'color' | 'pattern'
+    this.patternId = 'glitter-rainbow-pat';
+    this.paintMode = 'color'; // 'color' | 'pattern'
     this.stickerId = 'gold-star';
     this.sizeIndex = 1; // 0 = S, 1 = M, 2 = L
     this.stayInLines = false;
@@ -80,6 +81,18 @@ export class BrushEngine {
   _getStrokeSize() {
     const list = BRUSH_SIZES[this.tool] || BRUSH_SIZES.brush;
     return list[this.sizeIndex] || list[1];
+  }
+
+  get bucketMode() {
+    return this.paintMode;
+  }
+
+  set bucketMode(v) {
+    this.paintMode = v;
+  }
+
+  isUsingPattern() {
+    return this.tool !== 'eraser' && this.tool !== 'stamp' && this.paintMode === 'pattern';
   }
 
   pushUndo() {
@@ -170,9 +183,15 @@ export class BrushEngine {
       this._compositeClippedStroke();
     }
 
-    if (this.tool === 'roller' || this.color.type !== 'solid') {
+    const usingPattern = this.isUsingPattern();
+    const isMagic = usingPattern || (this.tool !== 'eraser' && this.tool !== 'stamp' && this.color.type !== 'solid');
+    const trailColor = usingPattern
+      ? (PATTERN_COLOR_MAP.get(this.patternId) || null)
+      : (this.color.type === 'rainbow' ? null : this.color.hex);
+
+    if (isMagic) {
       sound.playMagicTwinkle();
-      this.fx.trail(pt.x, pt.y, this.color.type === 'rainbow' ? null : this.color.hex);
+      this.fx.trail(pt.x, pt.y, trailColor);
     } else {
       sound.playBrushStart();
     }
@@ -199,9 +218,15 @@ export class BrushEngine {
       if (this.activeRegionId > 0) {
         this._compositeClippedStroke();
       }
-      if (this.tool === 'roller' || this.color.type !== 'solid') {
+      const usingPattern = this.isUsingPattern();
+      const isMagic = usingPattern || (this.tool !== 'eraser' && this.tool !== 'stamp' && this.color.type !== 'solid');
+      const trailColor = usingPattern
+        ? (PATTERN_COLOR_MAP.get(this.patternId) || null)
+        : (this.color.type === 'rainbow' ? null : this.color.hex);
+
+      if (isMagic) {
         sound.playMagicTwinkle();
-        this.fx.trail(this.lastPt.x, this.lastPt.y, this.color.type === 'rainbow' ? null : this.color.hex);
+        this.fx.trail(this.lastPt.x, this.lastPt.y, trailColor);
       } else if (Math.random() < 0.28 && this.tool !== 'eraser') {
         this.fx.trail(this.lastPt.x, this.lastPt.y, this.color.hex);
       }
@@ -258,26 +283,20 @@ export class BrushEngine {
       return;
     }
 
-    if (this.tool === 'roller') {
-      ctx.strokeStyle = this._getPattern(ctx, this.patternId);
-      ctx.lineWidth = size;
-      ctx.beginPath();
-      ctx.moveTo(from.x, from.y);
-      ctx.lineTo(to.x, to.y);
-      ctx.stroke();
-      ctx.restore();
-      return;
-    }
-
-    let strokeStyle = this.color.hex;
-    if (this.color.type === 'rainbow') {
+    const usePattern = this.paintMode === 'pattern';
+    let strokeStyle;
+    if (usePattern) {
+      strokeStyle = this._getPattern(ctx, this.patternId);
+    } else if (this.color.type === 'rainbow') {
       this.hue = (this.hue + 4.5) % 360;
       strokeStyle = `hsl(${this.hue}, 96%, 55%)`;
+    } else {
+      strokeStyle = this.color.hex;
     }
 
     if (this.tool === 'crayon') {
-      // Soft textured crayon grain
-      ctx.globalAlpha = 0.72;
+      // Soft textured crayon grain (works with both colors and seamless patterns)
+      ctx.globalAlpha = usePattern ? 0.82 : 0.72;
       ctx.strokeStyle = strokeStyle;
       ctx.lineWidth = size;
       ctx.beginPath();
@@ -297,13 +316,13 @@ export class BrushEngine {
         for (let g = 0; g < 6; g++) {
           const rx = bx + (Math.random() - 0.5) * size * 0.92;
           const ry = by + (Math.random() - 0.5) * size * 0.92;
-          ctx.globalAlpha = 0.25 + Math.random() * 0.4;
+          ctx.globalAlpha = 0.28 + Math.random() * 0.42;
           ctx.fillRect(rx, ry, 3, 3);
         }
       }
     } else if (this.tool === 'marker') {
-      // Translucent chisel-feel marker
-      ctx.globalAlpha = 0.36;
+      // Translucent chisel-feel marker (slightly richer alpha for pattern clarity)
+      ctx.globalAlpha = usePattern ? 0.55 : 0.36;
       ctx.strokeStyle = strokeStyle;
       ctx.lineWidth = size;
       ctx.beginPath();
@@ -311,7 +330,7 @@ export class BrushEngine {
       ctx.lineTo(to.x, to.y);
       ctx.stroke();
     } else {
-      // Smooth glossy Paintbrush
+      // Smooth glossy Paintbrush & wide Pattern Roller
       ctx.strokeStyle = strokeStyle;
       ctx.lineWidth = size;
       ctx.beginPath();
@@ -320,8 +339,8 @@ export class BrushEngine {
       ctx.stroke();
     }
 
-    // Add embedded sparkle flecks for Glitter colors!
-    if (this.color.type === 'glitter') {
+    // Add embedded sparkle flecks for Glitter colors (in color mode, including on Roller!)
+    if (!usePattern && this.color.type === 'glitter') {
       const dx = to.x - from.x;
       const dy = to.y - from.y;
       const dist = Math.hypot(dx, dy);
@@ -355,8 +374,8 @@ export class BrushEngine {
     fillLayer.height = CANVAS_H;
     const fctx = fillLayer.getContext('2d');
 
-    if (this.bucketMode === 'pattern') {
-      fctx.fillStyle = this._getPattern(fctx, this.patternId);
+    if (this.paintMode === 'pattern') {
+      fctx.fillStyle = fctx.createPattern(getPatternCanvas(this.patternId), 'repeat');
       fctx.fillRect(bounds.minX - 2, bounds.minY - 2, bounds.maxX - bounds.minX + 5, bounds.maxY - bounds.minY + 5);
     } else if (this.color.type === 'rainbow') {
       const grad = fctx.createLinearGradient(bounds.minX, bounds.minY, bounds.maxX, bounds.maxY);
@@ -396,7 +415,10 @@ export class BrushEngine {
     this.ctx.drawImage(fillLayer, 0, 0);
 
     sound.playBucketFill();
-    this.fx.burst(x, y, this.bucketMode === 'color' && this.color.type === 'solid' ? this.color.hex : null, 20);
+    const burstColor = this.paintMode === 'pattern'
+      ? (PATTERN_COLOR_MAP.get(this.patternId) || null)
+      : (this.color.type === 'solid' ? this.color.hex : null);
+    this.fx.burst(x, y, burstColor, 20);
     this.onChange?.({ canUndo: true, dirty: true });
   }
 }

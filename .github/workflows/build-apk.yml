@@ -63,35 +63,29 @@ jobs:
         run: rm -f /tmp/sparkle-release.keystore
 
       - name: Stage APK for upload
-        run: cp android/app/build/outputs/apk/release/app-release.apk SparkleColoringBook-v1.2.0.apk
+        run: cp android/app/build/outputs/apk/release/app-release.apk SparkleColoringBook-v1.2.1.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: SparkleColoringBook-v1.2.0-apk
-          path: SparkleColoringBook-v1.2.0.apk
+          name: SparkleColoringBook-v1.2.1-apk
+          path: SparkleColoringBook-v1.2.1.apk
 
-      - name: Publish APK to GitHub Release v1.2.0
+      - name: Publish APK to GitHub Release v1.2.1
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if gh release view v1.2.0 >/dev/null 2>&1; then
-            gh release upload v1.2.0 SparkleColoringBook-v1.2.0.apk --clobber
+          if gh release view v1.2.1 >/dev/null 2>&1; then
+            gh release upload v1.2.1 SparkleColoringBook-v1.2.1.apk --clobber
           else
             printf '%s\n' \
-              '### Sparkle Coloring Book v1.2.0 (AI Magic Ideas + Unique Artwork + Permanent Upgrade Signing!)' \
+              '### Sparkle Coloring Book v1.2.1 (44 Patterns + Patterns on Every Brush!)' \
               '' \
-              '- **Type-Anything AI Magic Ideas (Parent Studio → Magic Ideas):** Generate crisp, fillable coloring pages from literally any prompt! Includes 60-second setup for **Cloudflare Workers AI (FREE ~150+ pages/day, no credit card)**, plus **Google Gemini** (Nano Banana & Free AI-SVG), **Pollinations**, and **OpenAI / Custom**, routed through a native HTTPS bridge (zero CORS issues), with live **Crisp B&W / Color→Lines** cleanup & offline mix-and-match fallback.' \
-              '- **Overhauled Unique & More Challenging Coloring Pages:** **12 brand-new storybook Unicorn illustrations** + **all 58 other built-in pages redesigned** with unique poses, worlds, architecture, botanicals, and intricate patterns (27 `★ Detailed` pages total!).' \
-              '- **Permanent Persistent Release Signing:** Every future release APK is now signed with the exact same persistent release keystore in encrypted GitHub Actions secrets — **no more uninstalling to update!**' \
-              '- **Includes v1.1.1 Camera Fix:** Snap Photo opens your native Camera app directly with EXIF auto-rotation & safe downscaling.' \
-              '' \
-              '#### Updating from v1.0 / v1.1 (one-time)' \
-              '- Save any favorite artwork to Photos using the green Camera button first.' \
-              '- Because v1.0/v1.1 used temporary debug keys and v1.2.0 switches to our permanent release key, uninstall the old app **one final time**, then install `SparkleColoringBook-v1.2.0.apk`.' \
-              '- Every future update (`v1.2.1+`, `v1.3+`, etc.) will install right over v1.2.0 and keep all saved coloring progress!' \
+              '- **24 Brand-New Seamless Patterns (44 total!):** Added **Rainbow Glitter**, **Unicorn Magic**, **Rainbow Scales**, **Mini Rainbows**, **Princess Crowns**, **Fairy Dust**, **Sweet Cupcakes**, **Ice Cream Cones**, **Strawberries**, **Swirl Lollipops**, **Happy Kitties**, **Pastel Leopard**, **Rainbow Zebra**, **Sparkle Gems**, **Ribbon Bows**, **Purple & Aqua Glitter**, **Happy Suns**, **Cherry Blossoms**, **Meadow Ladybugs**, **Sea Shells**, **Rainbow Stripes**, **Pastel Zigzag**, and **Berry Gingham**.' \
+              '- **Patterns on Every Brush:** The `🎨 | ✨` toggle now appears for **Paintbrush**, **Crayon**, **Marker**, **Paint Bucket**, and **Pattern Roller** — paint with textured crayon patterns, translucent marker patterns, crisp paintbrush patterns, wide roller patterns, or tap-fill regions! Switching to `🎨` also lets you use solid, rainbow, and glitter colors on the Pattern Roller.' \
+              '- **Seamless In-Place Upgrade:** Signed with the exact same persistent release key as `v1.2.0` — install `SparkleColoringBook-v1.2.1.apk` right over `v1.2.0` to keep all saved coloring progress!' \
               > /tmp/release-notes.md
-            gh release create v1.2.0 SparkleColoringBook-v1.2.0.apk \
-              --title "Sparkle Coloring Book v1.2.0 (AI Ideas + New Art + Persistent Signing)" \
+            gh release create v1.2.1 SparkleColoringBook-v1.2.1.apk \
+              --title "Sparkle Coloring Book v1.2.1 (44 Patterns + Every Brush)" \
               --notes-file /tmp/release-notes.md
           fi
