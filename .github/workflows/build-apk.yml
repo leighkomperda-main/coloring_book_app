@@ -44,35 +44,32 @@ jobs:
           ./gradlew assembleDebug --no-daemon
 
       - name: Stage APK for upload
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk SparkleColoringBook-v1.1.apk
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk SparkleColoringBook-v1.1.1.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: SparkleColoringBook-v1.1-apk
-          path: SparkleColoringBook-v1.1.apk
+          name: SparkleColoringBook-v1.1.1-apk
+          path: SparkleColoringBook-v1.1.1.apk
 
-      - name: Publish APK to GitHub Release v1.1.0
+      - name: Publish APK to GitHub Release v1.1.1
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if gh release view v1.1.0 >/dev/null 2>&1; then
-            gh release upload v1.1.0 SparkleColoringBook-v1.1.apk --clobber
+          if gh release view v1.1.1 >/dev/null 2>&1; then
+            gh release upload v1.1.1 SparkleColoringBook-v1.1.1.apk --clobber
           else
             printf '%s\n' \
-              '### Sparkle Coloring Book v1.1 (72 Pages, Color Photo Converter & Magic Ideas!)' \
+              '### Sparkle Coloring Book v1.1.1 (Camera Fix!)' \
               '' \
-              '- **20 NEW richly detailed coloring pages** (72 built-in pages total! Look for the purple `Detailed` badge across Unicorns, Dollhouse Kitties, Ocean Explorers, Cute Animals, and Princess & Treats).' \
-              '- **Board Book / Color Photo Converter** in Parent Studio: snap a photo of **any** board book, color photo, or paper sketch and convert it into clean, fillable coloring lines.' \
-              '- **Rotate, Crop, Fill Screen & Zoom**: auto-fixes sideways Android camera photos, adds Rotate L/R, Fill Screen / Fit All, drag-to-pan crop, Zoom slider, and Peek Original.' \
-              '- **Magic Idea Maker (100% offline)**: type an idea (like *"a princess and a unicorn at a rainbow castle"*) or tap quick chips and click **Draw It!** / **Remix** to generate brand-new coloring pages.' \
-              '- **Better persistence & Android Back**: auto-saves 1.2s after every stroke, resets the gold star badge cleanly when Trash is used, and intercepts Android Back so Studio returns cleanly to the Gallery.' \
+              '- **Fixed Snap Photo opening the photo picker instead of the Camera app:** added Android 11+ `<queries>` visibility for `IMAGE_CAPTURE`, added `<external-files-path>` to FileProvider, and added a direct native `AndroidCamera` launcher with EXIF auto-rotation and safe downscaling for high-megapixel phone cameras.' \
+              '- Includes all v1.1 features: **72 coloring pages** (20 detailed), **Board Book / Color Photo converter**, Rotate L/R, Fill Screen / Fit All, drag-to-pan crop, Zoom slider, Peek Photo, **Magic Idea Maker**, debounced auto-save, and Android Back handling.' \
               '' \
-              '#### Installing / Updating with Google Family Link' \
-              '- Download `SparkleColoringBook-v1.1.apk` below onto the tablet and install it (temporarily enable **Apps from unknown sources** in Family Link, install, then turn it back off).' \
-              '- *Note: If updating from v1.0 shows "App not installed" due to the signing key change, save favorite artwork with the green Camera button first (so it stays in Android Photos), uninstall v1.0, then install v1.1.*' \
+              '#### Installing / Updating' \
+              '- Download `SparkleColoringBook-v1.1.1.apk` below onto your phone or tablet.' \
+              '- *Note: If updating from an earlier GitHub Actions debug APK shows "App not installed", save favorite artwork to Photos with the green Camera button first, uninstall the old version, then install v1.1.1.*' \
               > /tmp/release-notes.md
-            gh release create v1.1.0 SparkleColoringBook-v1.1.apk \
-              --title "Sparkle Coloring Book v1.1" \
+            gh release create v1.1.1 SparkleColoringBook-v1.1.1.apk \
+              --title "Sparkle Coloring Book v1.1.1 (Camera Fix)" \
               --notes-file /tmp/release-notes.md
           fi

@@ -209,41 +209,95 @@ export class ParentStudio {
     });
 
     // ---------- Tab 1: Photo / Import ----------
+    const applyLoadedCanvas = (canvas, defaultTitle, fromCamera, isSvg) => {
+      this.srcCanvas = canvas;
+      this.rotation = 0;
+      this.fitMode = 'cover';
+      this.zoom = 1;
+      this.panX = 0;
+      this.panY = 0;
+      this.peekOriginal = false;
+      this.zoomSlider.value = '100';
+      this.zoomVal.textContent = '100%';
+      this.fitCoverBtn.classList.add('active');
+      this.fitContainBtn.classList.remove('active');
+      this.peekBtn.classList.remove('active');
+
+      // Default to Board Book / Color Photo mode for camera snaps or non-SVG uploads
+      if (fromCamera || !isSvg) {
+        this._setMode('color-photo');
+      } else {
+        this._setMode('bw-page');
+      }
+
+      this.previewHint.classList.add('hidden');
+      this._setImportControlsEnabled(true);
+      if (!this.importTitle.value.trim()) {
+        this.importTitle.value = defaultTitle.slice(0, 32);
+      }
+      this._updatePreviewNow();
+    };
+
+    const loadImageDataUrl = (dataUrl, defaultTitle = 'Photo Drawing', fromCamera = true) => {
+      const img = new Image();
+      img.onload = () => {
+        const w = img.naturalWidth || img.width || CANVAS_W;
+        const h = img.naturalHeight || img.height || CANVAS_H;
+        const maxDim = 1600;
+        const sc = Math.min(1, maxDim / Math.max(w, h, 1));
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(w * sc));
+        c.height = Math.max(1, Math.round(h * sc));
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        applyLoadedCanvas(c, defaultTitle, fromCamera, false);
+      };
+      img.onerror = () => {
+        this.previewHint.textContent = 'Could not read that photo. Try again!';
+        this.previewHint.classList.remove('hidden');
+      };
+      img.src = dataUrl;
+    };
+
     const handleFile = async (e, fromCamera) => {
       const file = e.target.files?.[0];
       e.target.value = '';
       if (!file) return;
       try {
-        this.srcCanvas = await normalizeImageFile(file);
-        this.rotation = 0;
-        this.fitMode = 'cover';
-        this.zoom = 1;
-        this.panX = 0;
-        this.panY = 0;
-        this.peekOriginal = false;
-        this.zoomSlider.value = '100';
-        this.zoomVal.textContent = '100%';
-        this.fitCoverBtn.classList.add('active');
-        this.fitContainBtn.classList.remove('active');
-        this.peekBtn.classList.remove('active');
-
-        // Default to Board Book / Color Photo mode for camera snaps or non-SVG uploads
-        if (fromCamera || !String(file.type).includes('svg')) {
-          this._setMode('color-photo');
-        } else {
-          this._setMode('bw-page');
-        }
-
-        this.previewHint.classList.add('hidden');
-        this._setImportControlsEnabled(true);
-        if (!this.importTitle.value.trim()) {
-          const niceName = file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').trim();
-          this.importTitle.value = (fromCamera ? 'Photo Drawing' : niceName).slice(0, 32);
-        }
-        this._updatePreviewNow();
+        const canvas = await normalizeImageFile(file);
+        const niceName = file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').trim();
+        applyLoadedCanvas(
+          canvas,
+          fromCamera ? 'Photo Drawing' : (niceName || 'Imported Drawing'),
+          fromCamera,
+          String(file.type).includes('svg')
+        );
       } catch {
         this.previewHint.textContent = 'Could not read that image. Try another photo!';
         this.previewHint.classList.remove('hidden');
+      }
+    };
+
+    const snapBtn = document.getElementById('btn-snap-photo');
+    let bypassingNativeCamera = false;
+    if (snapBtn) {
+      snapBtn.addEventListener('click', (e) => {
+        if (bypassingNativeCamera) return;
+        if (window.AndroidCamera && typeof window.AndroidCamera.takePhoto === 'function') {
+          e.preventDefault();
+          window.AndroidCamera.takePhoto();
+        }
+      });
+    }
+    window.__onAndroidPhotoCaptured = (dataUrl) => loadImageDataUrl(dataUrl, 'Photo Drawing', true);
+    window.__onAndroidPhotoError = () => {
+      bypassingNativeCamera = true;
+      try {
+        this.importCameraInput.click();
+      } finally {
+        bypassingNativeCamera = false;
       }
     };
 
