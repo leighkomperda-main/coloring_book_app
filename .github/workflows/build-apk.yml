@@ -44,37 +44,35 @@ jobs:
           ./gradlew assembleDebug --no-daemon
 
       - name: Stage APK for upload
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk SparkleColoringBook.apk
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk SparkleColoringBook-v1.1.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: SparkleColoringBook-debug-apk
-          path: SparkleColoringBook.apk
+          name: SparkleColoringBook-v1.1-apk
+          path: SparkleColoringBook-v1.1.apk
 
-      - name: Publish APK to GitHub Release v1.0.0
+      - name: Publish APK to GitHub Release v1.1.0
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if gh release view v1.0.0 >/dev/null 2>&1; then
-            gh release upload v1.0.0 SparkleColoringBook.apk --clobber
+          if gh release view v1.1.0 >/dev/null 2>&1; then
+            gh release upload v1.1.0 SparkleColoringBook-v1.1.apk --clobber
           else
             printf '%s\n' \
-              '### Sparkle Coloring Book v1.0 (Free, Ad-Free, 100% Unlocked)' \
+              '### Sparkle Coloring Book v1.1 (72 Pages, Color Photo Converter & Magic Ideas!)' \
               '' \
-              '- **52 bold, flood-fill-ready coloring pages**: Unicorns (10), Dollhouse Kitties (10), Ocean Explorers (10), Cute Animals (10), Princess & Treats (10), and Free Draw (2).' \
-              '- **7 kid-friendly tools**: Paintbrush, Crayon, Paint Bucket (solid, rainbow, glitter & patterns), Pattern Roller (grass tufts, pink daisies, starry night, candy stripes & more), Marker, 20 Stickers, and Eraser.' \
-              '- **Stay-in-Lines Magic Wand**, **31 colors**, **20 repeating patterns**, **12-step Undo**, **auto-saving gallery thumbnails**, and **magical offline Web Audio chimes + sparkles**.' \
-              '- **Parent Studio** (behind Parent Gate): import coloring images, clean up photos of Sharpie paper sketches, or draw new pages directly on the tablet.' \
-              '- **Native Android support**: landscape immersive fullscreen + direct save to `Pictures/SparkleColoringBook`.' \
+              '- **20 NEW richly detailed coloring pages** (72 built-in pages total! Look for the purple `Detailed` badge across Unicorns, Dollhouse Kitties, Ocean Explorers, Cute Animals, and Princess & Treats).' \
+              '- **Board Book / Color Photo Converter** in Parent Studio: snap a photo of **any** board book, color photo, or paper sketch and convert it into clean, fillable coloring lines.' \
+              '- **Rotate, Crop, Fill Screen & Zoom**: auto-fixes sideways Android camera photos, adds Rotate L/R, Fill Screen / Fit All, drag-to-pan crop, Zoom slider, and Peek Original.' \
+              '- **Magic Idea Maker (100% offline)**: type an idea (like *"a princess and a unicorn at a rainbow castle"*) or tap quick chips and click **Draw It!** / **Remix** to generate brand-new coloring pages.' \
+              '- **Better persistence & Android Back**: auto-saves 1.2s after every stroke, resets the gold star badge cleanly when Trash is used, and intercepts Android Back so Studio returns cleanly to the Gallery.' \
               '' \
-              '#### Installing on a Walmart onn. tablet with Google Family Link' \
-              '1. Download `SparkleColoringBook.apk` below onto the tablet.' \
-              '2. In the **Google Family Link** parent app: select child -> **Controls** -> **Device settings** -> temporarily toggle **Apps from unknown sources** **ON**.' \
-              '3. Open **Files** or Chrome **Downloads** on the tablet and tap `SparkleColoringBook.apk` to install.' \
-              '4. Toggle **Apps from unknown sources** back **OFF** in Family Link once installed.' \
+              '#### Installing / Updating with Google Family Link' \
+              '- Download `SparkleColoringBook-v1.1.apk` below onto the tablet and install it (temporarily enable **Apps from unknown sources** in Family Link, install, then turn it back off).' \
+              '- *Note: If updating from v1.0 shows "App not installed" due to the signing key change, save favorite artwork with the green Camera button first (so it stays in Android Photos), uninstall v1.0, then install v1.1.*' \
               > /tmp/release-notes.md
-            gh release create v1.0.0 SparkleColoringBook.apk \
-              --title "Sparkle Coloring Book v1.0" \
+            gh release create v1.1.0 SparkleColoringBook-v1.1.apk \
+              --title "Sparkle Coloring Book v1.1" \
               --notes-file /tmp/release-notes.md
           fi

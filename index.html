@@ -208,34 +208,41 @@
         </div>
 
         <div class="studio-tabs" role="tablist">
-          <button class="studio-tab active" data-tab="import" role="tab" aria-selected="true" type="button">Import / Photo</button>
-          <button class="studio-tab" data-tab="draw" role="tab" aria-selected="false" type="button">Draw a Page</button>
-          <button class="studio-tab" data-tab="manage" role="tab" aria-selected="false" type="button">My Pages</button>
+          <button class="studio-tab active" data-tab="import" role="tab" aria-selected="true" type="button">📷 Photo / Import</button>
+          <button class="studio-tab" data-tab="ideas" role="tab" aria-selected="false" type="button">✨ Magic Ideas</button>
+          <button class="studio-tab" data-tab="draw" role="tab" aria-selected="false" type="button">✏️ Draw a Page</button>
+          <button class="studio-tab" data-tab="manage" role="tab" aria-selected="false" type="button">📁 My Pages</button>
         </div>
 
-        <!-- Tab 1: Import / Photo -->
+        <!-- Tab 1: Photo / Import -->
         <div id="tab-import" class="studio-tab-panel active">
           <div class="import-layout">
             <div class="import-controls">
-              <p class="helper-copy">Upload any black-and-white coloring page (PNG/JPG/SVG) or snap a photo of a black marker sketch on white paper.</p>
+              <p class="helper-copy">Snap a photo of <strong>any board book, color photo, or sketch</strong> — rotate &amp; drag to fill the screen, then turn it into a fillable coloring page!</p>
               <div class="file-btn-row">
-                <label class="pill-btn pill-blue file-label">
-                  Choose Image
-                  <input id="import-file-input" type="file" accept="image/*" hidden />
-                </label>
                 <label class="pill-btn pill-green file-label">
-                  Snap Paper Photo
+                  📷 Snap Photo
                   <input id="import-camera-input" type="file" accept="image/*" capture="environment" hidden />
+                </label>
+                <label class="pill-btn pill-blue file-label">
+                  🖼️ Choose Image
+                  <input id="import-file-input" type="file" accept="image/*" hidden />
                 </label>
               </div>
 
-              <div class="mode-toggle-row">
-                <button id="mode-digital" class="mode-chip active" type="button">Digital Coloring Page</button>
-                <button id="mode-photo" class="mode-chip" type="button">Paper Photo Cleanup</button>
+              <div class="mode-toggle-row" role="group" aria-label="Cleanup mode">
+                <button id="mode-color" class="mode-chip active" type="button">Board Book / Color</button>
+                <button id="mode-sketch" class="mode-chip" type="button">Paper Sketch</button>
+                <button id="mode-bw" class="mode-chip" type="button">B&amp;W Printable</button>
               </div>
 
               <label class="slider-row">
-                <span>Line Darkness</span>
+                <span>Zoom <strong id="import-zoom-val">100%</strong></span>
+                <input id="import-zoom" type="range" min="100" max="300" value="100" />
+              </label>
+
+              <label class="slider-row">
+                <span>Line Detail <strong id="import-threshold-val">55</strong></span>
                 <input id="import-threshold" type="range" min="1" max="100" value="55" />
               </label>
 
@@ -244,22 +251,105 @@
                 <span>Thicken lines (helps Paint Bucket stay inside!)</span>
               </label>
 
-              <label class="text-row">
-                <span>Page Title</span>
-                <input id="import-title" type="text" maxlength="40" placeholder="e.g. Rainbow Unicorn Pizza" />
-              </label>
+              <div class="field-pair">
+                <label class="text-row">
+                  <span>Page Title</span>
+                  <input id="import-title" type="text" maxlength="40" placeholder="e.g. Board Book Bunny" />
+                </label>
+                <label class="text-row">
+                  <span>Category</span>
+                  <select id="import-category" class="studio-select">
+                    <option value="custom">My Pages</option>
+                    <option value="unicorns">Unicorns</option>
+                    <option value="dollhouse">Dollhouse Kitties</option>
+                    <option value="ocean">Ocean Explorers</option>
+                    <option value="animals">Cute Animals</option>
+                    <option value="princess-treats">Princess &amp; Treats</option>
+                  </select>
+                </label>
+              </div>
 
               <button id="btn-save-import" class="pill-btn pill-green full-btn" type="button" disabled>Add to Coloring Book</button>
             </div>
 
-            <div class="import-preview-wrap">
-              <canvas id="import-preview-canvas" width="1200" height="840"></canvas>
-              <div id="import-empty-hint" class="preview-empty">Preview appears here</div>
+            <div class="import-preview-col">
+              <div class="crop-toolbar" role="toolbar" aria-label="Rotate and crop controls">
+                <button id="btn-rotate-left" class="mode-chip" type="button" disabled>↺ Rotate L</button>
+                <button id="btn-rotate-right" class="mode-chip" type="button" disabled>↻ Rotate R</button>
+                <button id="btn-fit-cover" class="mode-chip active" type="button" disabled>Fill Screen</button>
+                <button id="btn-fit-contain" class="mode-chip" type="button" disabled>Fit All</button>
+                <button id="btn-peek-original" class="mode-chip" type="button" disabled>👁 Peek Photo</button>
+                <button id="btn-reset-crop" class="mode-chip" type="button" disabled>Reset</button>
+              </div>
+              <div class="import-preview-wrap">
+                <canvas id="import-preview-canvas" width="1200" height="840"></canvas>
+                <div id="import-empty-hint" class="preview-empty">Snap a photo or choose an image — then drag here to crop!</div>
+                <div id="import-drag-hint" class="drag-crop-hint hidden">Drag to pan • Pinch/slider to zoom</div>
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- Tab 2: Draw a Page -->
+        <!-- Tab 2: Magic Ideas (Offline Auto-Draw) -->
+        <div id="tab-ideas" class="studio-tab-panel">
+          <div class="ideas-layout">
+            <div class="ideas-controls">
+              <div class="idea-prompt-row">
+                <input id="idea-prompt" type="text" maxlength="120" placeholder="e.g. a princess and a unicorn at a rainbow castle with butterflies" />
+                <button id="btn-idea-draw" class="pill-btn pill-blue" type="button">✨ Draw It!</button>
+                <button id="btn-idea-remix" class="pill-btn pill-purple" type="button">🎲 Remix</button>
+              </div>
+
+              <div class="preset-row" id="idea-presets" aria-label="Quick inspiration ideas"></div>
+
+              <div class="idea-chip-group">
+                <span class="chip-group-label">Hero</span>
+                <div id="idea-hero-chips" class="chip-scroll"></div>
+              </div>
+
+              <div class="idea-chip-group">
+                <span class="chip-group-label">Setting</span>
+                <div id="idea-backdrop-chips" class="chip-scroll"></div>
+              </div>
+
+              <div class="idea-chip-group">
+                <span class="chip-group-label">Extras</span>
+                <div id="idea-extra-chips" class="chip-scroll"></div>
+              </div>
+
+              <div class="mode-toggle-row">
+                <button id="idea-detail-simple" class="mode-chip" type="button">Simple Lines</button>
+                <button id="idea-detail-detailed" class="mode-chip active" type="button">Extra Detail</button>
+              </div>
+
+              <div class="field-pair">
+                <label class="text-row">
+                  <span>Page Title</span>
+                  <input id="idea-title" type="text" maxlength="40" placeholder="Auto-filled from your idea" />
+                </label>
+                <label class="text-row">
+                  <span>Category</span>
+                  <select id="idea-category" class="studio-select">
+                    <option value="custom">My Pages</option>
+                    <option value="unicorns">Unicorns</option>
+                    <option value="dollhouse">Dollhouse Kitties</option>
+                    <option value="ocean">Ocean Explorers</option>
+                    <option value="animals">Cute Animals</option>
+                    <option value="princess-treats">Princess &amp; Treats</option>
+                  </select>
+                </label>
+              </div>
+
+              <button id="btn-save-idea" class="pill-btn pill-green full-btn" type="button">Add to Coloring Book</button>
+            </div>
+
+            <div class="import-preview-wrap idea-preview-wrap">
+              <img id="idea-preview-img" alt="Generated coloring page preview" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Draw a Page -->
         <div id="tab-draw" class="studio-tab-panel">
           <div class="draw-toolbar">
             <button id="pdraw-pen" class="mode-chip active" type="button">Pen</button>
@@ -279,15 +369,23 @@
           </div>
           <div class="draw-save-row">
             <input id="pdraw-title" type="text" maxlength="40" placeholder="Title for your drawing..." />
+            <select id="pdraw-category" class="studio-select draw-cat-select" aria-label="Category">
+              <option value="custom">My Pages</option>
+              <option value="unicorns">Unicorns</option>
+              <option value="dollhouse">Dollhouse Kitties</option>
+              <option value="ocean">Ocean Explorers</option>
+              <option value="animals">Cute Animals</option>
+              <option value="princess-treats">Princess &amp; Treats</option>
+            </select>
             <button id="btn-save-pdraw" class="pill-btn pill-green" type="button">Save to Coloring Book</button>
           </div>
         </div>
 
-        <!-- Tab 3: Manage My Pages -->
+        <!-- Tab 4: Manage My Pages -->
         <div id="tab-manage" class="studio-tab-panel">
           <div id="custom-pages-list" class="custom-pages-list"></div>
           <p class="helper-copy repo-tip">
-            Tip: You can also keep custom pages safe in your app forever by adding SVGs/PNGs to the GitHub repo's <code>src/pages/</code> folder.
+            Tip: Custom pages you add here appear in <strong>My Pages</strong> <em>and</em> inside the category you picked!
           </p>
         </div>
       </div>

@@ -16,6 +16,7 @@ import {
   saveProgress,
   getProgress,
   getAllProgress,
+  deleteProgress,
   saveArtwork,
   getAllArtwork,
   deleteArtwork,
@@ -31,6 +32,8 @@ let customPages = [];
 let progressMap = new Map();
 let activeLightboxArt = null;
 let isDirty = false;
+let pageClearedClean = false;
+let autoSaveTimer = null;
 let toastTimer = null;
 
 // DOM references
@@ -76,7 +79,11 @@ const fx = new SparkleFx(fxCanvas);
 const regionEngine = new RegionEngine();
 const brushEngine = new BrushEngine(paintCanvas, regionEngine, fx, ({ canUndo, dirty }) => {
   btnUndo.disabled = !canUndo;
-  if (dirty) isDirty = true;
+  if (dirty) {
+    isDirty = true;
+    pageClearedClean = false;
+    scheduleAutoSave();
+  }
 });
 
 const parentStudio = new ParentStudio(async () => {
@@ -114,7 +121,7 @@ function updateSizeUi() {
 function allPages() {
   const customEntries = customPages.map((cp) => ({
     id: cp.id,
-    category: 'custom',
+    category: cp.category || 'custom',
     title: cp.title,
     dataUrl: cp.lineArtDataUrl,
     isCustom: true
@@ -168,9 +175,11 @@ function renderGallery() {
   const cat = CATEGORIES.find((c) => c.id === currentCategory) || CATEGORIES[0];
   galleryTitle.textContent = cat.title;
 
-  const list = allPages().filter((p) =>
-    currentCategory === 'all' ? true : p.category === currentCategory
-  );
+  const list = allPages().filter((p) => {
+    if (currentCategory === 'all') return true;
+    if (currentCategory === 'custom') return p.category === 'custom' || p.isCustom;
+    return p.category === currentCategory;
+  });
 
   pageGrid.innerHTML = '';
   for (const page of list) {
@@ -197,6 +206,12 @@ function renderGallery() {
     label.textContent = page.title;
 
     btn.append(wrap, label);
+    if (page.detailed) {
+      const detailBadge = document.createElement('span');
+      detailBadge.className = 'page-card-detailed';
+      detailBadge.textContent = '★ Detailed';
+      btn.appendChild(detailBadge);
+    }
     if (saved?.dataUrl) {
       const starBadge = document.createElement('span');
       starBadge.className = 'page-card-badge';
@@ -340,6 +355,8 @@ async function openPage(page) {
   sound.playPageOpen();
   currentPage = page;
   isDirty = false;
+  pageClearedClean = false;
+  clearTimeout(autoSaveTimer);
 
   galleryView.classList.remove('active');
   studioView.classList.add('active');
@@ -368,14 +385,26 @@ async function openPage(page) {
   fx.burst(CANVAS_W * 0.5, CANVAS_H * 0.48, null, 18);
 }
 
+function scheduleAutoSave() {
+  clearTimeout(autoSaveTimer);
+  autoSaveTimer = setTimeout(() => {
+    if (currentPage && isDirty) {
+      saveCurrentProgress();
+    }
+  }, 1200);
+}
+
 async function saveCurrentProgress() {
-  if (!currentPage || !isDirty) return;
+  clearTimeout(autoSaveTimer);
+  if (!currentPage) return;
   try {
-    // Save full composite thumbnail for gallery preview AND paint layer separately?
-    // Wait: paint-only layer restores cleanly under crisp lineCanvas, OR composite matches visually too.
-    // Saving paintCanvas itself keeps outlines crisp when reopened, and gallery shows composite preview nicely!
-    // Store composite for gallery thumbnail AND paint layer by saving composite directly (white bg + paint + lines)
-    // Wait: when reopening, drawing composite onto paintCanvas beneath lineCanvas keeps outlines razor-sharp too!
+    if (pageClearedClean) {
+      await deleteProgress(currentPage.id);
+      progressMap.delete(currentPage.id);
+      isDirty = false;
+      return;
+    }
+    if (!isDirty) return;
     const dataUrl = compositeArtworkDataUrl(paintCanvas, lineCanvas);
     await saveProgress(currentPage.id, dataUrl);
     progressMap.set(currentPage.id, { pageId: currentPage.id, dataUrl, updatedAt: Date.now() });
@@ -390,6 +419,7 @@ async function closeStudio() {
   sound.playToggle(false);
   await saveCurrentProgress();
   currentPage = null;
+  pageClearedClean = false;
   brushEngine.releaseMemory();
   regionEngine.release();
   fx.clear();
@@ -408,6 +438,7 @@ async function saveArtworkSnapshot() {
   fx.confettiShower();
 
   const dataUrl = compositeArtworkDataUrl(paintCanvas, lineCanvas);
+  pageClearedClean = false;
   await saveProgress(currentPage.id, dataUrl);
   isDirty = false;
   await saveArtwork({
@@ -452,6 +483,27 @@ async function openSavedArtModal() {
   savedArtModal.classList.remove('hidden');
 }
 
+// Called by Android MainActivity OnBackPressedCallback so back gesture never kicks her out mid-drawing
+window.handleAndroidBack = () => {
+  if (!lightbox.classList.contains('hidden')) {
+    lightbox.classList.add('hidden');
+    return true;
+  }
+  if (!savedArtModal.classList.contains('hidden')) {
+    savedArtModal.classList.add('hidden');
+    return true;
+  }
+  if (parentStudio.isOpen()) {
+    parentStudio.closeAll();
+    return true;
+  }
+  if (currentPage) {
+    closeStudio();
+    return true;
+  }
+  return false;
+};
+
 function bindEvents() {
   // Unlock Web Audio on very first interaction (required by Android WebView)
   window.addEventListener('pointerdown', () => sound.unlock(), { once: true });
@@ -490,6 +542,8 @@ function bindEvents() {
   btnBack.addEventListener('click', () => closeStudio());
   btnClear.addEventListener('click', () => {
     brushEngine.clearPage();
+    pageClearedClean = true;
+    scheduleAutoSave();
     showToast('Tap Undo to bring it back!');
   });
   btnSave.addEventListener('click', () => saveArtworkSnapshot());
@@ -540,9 +594,15 @@ async function init() {
   await refreshData();
   renderGallery();
 
-  // Register offline PWA service worker when running on http/https (skip file:// / Capacitor assets)
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === '127.0.0.1' || location.hostname === 'localhost')) {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  // Register offline PWA service worker only in production web builds (avoid caching Vite dev modules)
+  if ('serviceWorker' in navigator) {
+    if (import.meta.env.PROD && (location.protocol === 'https:' || location.hostname === '127.0.0.1' || location.hostname === 'localhost')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    } else if (!import.meta.env.PROD) {
+      navigator.serviceWorker.getRegistrations().then((regs) => {
+        regs.forEach((r) => r.unregister());
+      }).catch(() => {});
+    }
   }
 }
 

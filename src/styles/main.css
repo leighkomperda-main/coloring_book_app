@@ -1210,10 +1210,14 @@ body {
   display: flex;
 }
 
+.studio-tabs {
+  flex-wrap: wrap;
+}
+
 .import-layout {
   display: grid;
-  grid-template-columns: 320px 1fr;
-  gap: 16px;
+  grid-template-columns: 335px 1fr;
+  gap: 14px;
   flex: 1;
   min-height: 0;
   align-items: start;
@@ -1222,14 +1226,38 @@ body {
 .import-controls {
   display: flex;
   flex-direction: column;
-  gap: 11px;
+  gap: 9px;
+}
+
+.import-preview-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.crop-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+}
+
+.crop-toolbar .mode-chip {
+  font-size: 12px;
+  padding: 5px 10px;
+}
+
+.crop-toolbar .mode-chip:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
 }
 
 .helper-copy {
   margin: 0;
-  font-size: 14px;
+  font-size: 13px;
   color: #466380;
-  line-height: 1.4;
+  line-height: 1.38;
 }
 
 .file-btn-row {
@@ -1245,7 +1273,7 @@ body {
 
 .mode-toggle-row {
   display: flex;
-  gap: 6px;
+  gap: 5px;
   flex-wrap: wrap;
 }
 
@@ -1254,11 +1282,12 @@ body {
   background: #fff;
   color: #24507a;
   font-family: var(--font-display);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
-  padding: 6px 12px;
+  padding: 5px 11px;
   border-radius: 999px;
   cursor: pointer;
+  white-space: nowrap;
 }
 
 .mode-chip.active {
@@ -1271,27 +1300,52 @@ body {
 .text-row {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  font-size: 14px;
+  gap: 3px;
+  font-size: 13px;
   font-weight: 700;
   color: #244566;
 }
 
+.slider-row > span {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.slider-row strong {
+  color: #1678f2;
+}
+
+.field-pair {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 8px;
+}
+
 .text-row input,
-.draw-save-row input {
+.draw-save-row input,
+.idea-prompt-row input,
+.studio-select {
   border: 2.5px solid #b5dcf6;
   border-radius: 12px;
-  padding: 8px 12px;
+  padding: 7px 10px;
   font-family: var(--font-display);
-  font-size: 15px;
+  font-size: 14px;
+  background: #ffffff;
+  color: #1f3554;
   outline: none;
+  min-width: 0;
+}
+
+.draw-cat-select {
+  max-width: 170px;
 }
 
 .check-row {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   color: #244566;
   cursor: pointer;
@@ -1307,7 +1361,7 @@ body {
   border: 3px dashed #9ccbe8;
   border-radius: 16px;
   aspect-ratio: 10 / 7;
-  max-height: 58vh;
+  max-height: 55vh;
   width: 100%;
   display: flex;
   align-items: center;
@@ -1320,14 +1374,158 @@ body {
   height: 100%;
   object-fit: contain;
   background: #fff;
+  cursor: grab;
+  touch-action: none;
+}
+
+.import-preview-wrap canvas:active {
+  cursor: grabbing;
 }
 
 .preview-empty {
   position: absolute;
   color: #6b89a8;
-  font-size: 17px;
+  font-size: 15px;
   font-weight: 700;
   pointer-events: none;
+  text-align: center;
+  padding: 0 20px;
+}
+
+.drag-crop-hint {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(26, 26, 46, 0.72);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 12px;
+  border-radius: 999px;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* Magic Ideas Tab */
+.ideas-layout {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 14px;
+  flex: 1;
+  min-height: 0;
+  align-items: start;
+}
+
+.ideas-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+.idea-prompt-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.idea-prompt-row input {
+  flex: 1;
+}
+
+.idea-prompt-row .pill-btn {
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+.preset-row {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 3px;
+  scrollbar-width: none;
+}
+
+.preset-row::-webkit-scrollbar {
+  display: none;
+}
+
+.preset-chip {
+  flex-shrink: 0;
+  border: 2px solid #ffd54f;
+  background: linear-gradient(180deg, #fffdf0 0%, #fff3c4 100%);
+  color: #6b4200;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.preset-chip:active {
+  transform: scale(0.95);
+}
+
+.idea-chip-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.chip-group-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #244566;
+  width: 52px;
+  flex-shrink: 0;
+}
+
+.chip-scroll {
+  display: flex;
+  gap: 5px;
+  overflow-x: auto;
+  padding: 2px 0;
+  scrollbar-width: none;
+  flex: 1;
+  min-width: 0;
+}
+
+.chip-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.idea-preview-wrap {
+  background: #fff;
+  border-style: solid;
+  border-color: #9ccbe8;
+  max-height: 60vh;
+}
+
+.idea-preview-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+/* Detailed Coloring Page Card Badge */
+.page-card-detailed {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #c084fc 0%, #7c3aed 100%);
+  border: 2px solid #ffffff;
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
 }
 
 /* Parent Draw Tab */
@@ -1411,13 +1609,25 @@ body {
   background: #f4faff;
 }
 
-.custom-page-footer span {
+.custom-page-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.custom-page-info span {
   font-size: 13px;
   font-weight: 700;
   color: #1f3554;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.custom-page-info small {
+  font-size: 11px;
+  font-weight: 600;
+  color: #5a7b9c;
 }
 
 .delete-mini-btn {
@@ -1429,6 +1639,7 @@ body {
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
+  flex-shrink: 0;
 }
 
 .repo-tip {
@@ -1439,8 +1650,9 @@ body {
 }
 
 /* --------------------- Small / Portrait Safety --------------------- */
-@media (max-width: 780px) {
-  .import-layout {
+@media (max-width: 820px) {
+  .import-layout,
+  .ideas-layout {
     grid-template-columns: 1fr;
   }
   .pill-btn span:not(.badge) {

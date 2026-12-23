@@ -4,6 +4,7 @@ import { OCEAN_PAGES } from './ocean.js';
 import { ANIMAL_PAGES } from './animals.js';
 import { PRINCESS_TREAT_PAGES } from './princessTreats.js';
 import { FREE_DRAW_PAGES } from './freeDraw.js';
+import { DETAILED_PAGES } from './detailedPages.js';
 
 export const CATEGORIES = [
   {
@@ -99,9 +100,14 @@ export const CATEGORIES = [
 
 export const BUILTIN_PAGES = [
   ...UNICORN_PAGES,
+  ...DETAILED_PAGES.filter((p) => p.category === 'unicorns'),
   ...DOLLHOUSE_PAGES,
+  ...DETAILED_PAGES.filter((p) => p.category === 'dollhouse'),
   ...OCEAN_PAGES,
+  ...DETAILED_PAGES.filter((p) => p.category === 'ocean'),
   ...ANIMAL_PAGES,
+  ...DETAILED_PAGES.filter((p) => p.category === 'animals'),
   ...PRINCESS_TREAT_PAGES,
+  ...DETAILED_PAGES.filter((p) => p.category === 'princess-treats'),
   ...FREE_DRAW_PAGES
 ];

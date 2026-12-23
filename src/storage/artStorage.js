@@ -85,11 +85,12 @@ export async function deleteArtwork(id) {
   return runTx('gallery', 'readwrite', (s) => s.delete(id));
 }
 
-export async function saveCustomPage(title, lineArtDataUrl) {
+export async function saveCustomPage(title, lineArtDataUrl, category = 'custom') {
   const record = {
     id: `custom-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     title: (title || 'My Custom Page').trim(),
     lineArtDataUrl,
+    category: category || 'custom',
     createdAt: Date.now()
   };
   await runTx('customPages', 'readwrite', (s) => s.put(record));
