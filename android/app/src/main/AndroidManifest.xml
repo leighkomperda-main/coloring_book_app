@@ -10,10 +10,11 @@
         android:theme="@style/AppTheme">
 
         <activity
-            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|screenLayout|density|uiMode|navigation|locale|fontScale"
             android:name=".MainActivity"
             android:label="Sparkle Coloring Book"
-            android:screenOrientation="sensorLandscape"
+            android:screenOrientation="fullUser"
+            android:resizeableActivity="true"
             android:theme="@style/AppTheme.NoActionBarLaunch"
             android:launchMode="singleTask"
             android:exported="true">

@@ -224,6 +224,10 @@ function renderGallery() {
   }
 }
 
+function isBottomDockLayout() {
+  return window.innerWidth / Math.max(1, window.innerHeight) <= 1.2;
+}
+
 function renderTools() {
   toolColumn.innerHTML = '';
   for (const t of TOOLS) {
@@ -247,7 +251,11 @@ function renderTools() {
       // Gentle visual twinkle on selection
       renderSwatches();
       if (rect.width > 0) {
-        fx.burst(CANVAS_W - 60, ((rect.top + rect.height / 2) / window.innerHeight) * CANVAS_H, null, 8);
+        if (isBottomDockLayout()) {
+          fx.burst(((rect.left + rect.width / 2) / Math.max(1, window.innerWidth)) * CANVAS_W, CANVAS_H - 42, null, 8);
+        } else {
+          fx.burst(CANVAS_W - 60, ((rect.top + rect.height / 2) / Math.max(1, window.innerHeight)) * CANVAS_H, null, 8);
+        }
       }
     });
     toolColumn.appendChild(btn);
@@ -280,11 +288,17 @@ function renderSwatches() {
         brushEngine.patternId = pat.id;
         sound.playSparkleSelect();
         swatchList.querySelectorAll('.swatch-btn').forEach((el) => el.classList.toggle('selected', el === btn));
-        fx.burst(CANVAS_W - 40, Math.min(CANVAS_H - 60, 120 + (idx % 6) * 100), pat.previewColor, 10);
+        if (isBottomDockLayout()) {
+          const r = btn.getBoundingClientRect();
+          const bx = r.width > 0 ? ((r.left + r.width / 2) / Math.max(1, window.innerWidth)) * CANVAS_W : CANVAS_W * 0.5;
+          fx.burst(bx, CANVAS_H - 42, pat.previewColor, 10);
+        } else {
+          fx.burst(CANVAS_W - 40, Math.min(CANVAS_H - 60, 120 + (idx % 6) * 100), pat.previewColor, 10);
+        }
       });
       swatchList.appendChild(btn);
     });
-    swatchList.querySelector('.selected')?.scrollIntoView({ block: 'nearest' });
+    swatchList.querySelector('.selected')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     return;
   }
 
@@ -563,7 +577,11 @@ function bindEvents() {
     sound.playToggle(brushEngine.stayInLines);
     showToast(brushEngine.stayInLines ? 'Magic Lines: Stay Inside ON!' : 'Freehand Mode ON!');
     if (brushEngine.stayInLines) {
-      fx.burst(110, CANVAS_H * 0.72, '#FFD600', 18);
+      if (isBottomDockLayout()) {
+        fx.burst(CANVAS_W * 0.8, 52, '#FFD600', 18);
+      } else {
+        fx.burst(110, CANVAS_H * 0.72, '#FFD600', 18);
+      }
     }
   });
 
