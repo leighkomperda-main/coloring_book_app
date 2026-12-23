@@ -3,6 +3,7 @@
 import { CANVAS_W, CANVAS_H } from './regionEngine.js';
 import { drawSticker, getPatternCanvas, PATTERN_DEFS } from './assets.js';
 import { sound } from '../audio/soundEngine.js';
+import { PalmGuard, loadPalmMode, savePalmMode, isStylusEraser } from './palmGuard.js';
 
 const PATTERN_COLOR_MAP = new Map(PATTERN_DEFS.map((p) => [p.id, p.previewColor]));
 const MAX_UNDO = 12;
@@ -17,12 +18,13 @@ const BRUSH_SIZES = {
 };
 
 export class BrushEngine {
-  constructor(paintCanvas, regionEngine, fx, onChange) {
+  constructor(paintCanvas, regionEngine, fx, onChange, onPalmHint = null) {
     this.canvas = paintCanvas;
     this.ctx = paintCanvas.getContext('2d', { willReadFrequently: true });
     this.regions = regionEngine;
     this.fx = fx;
     this.onChange = onChange;
+    this.onPalmHint = onPalmHint;
 
     this.tool = 'brush';
     this.color = { id: 'sky', type: 'solid', hex: '#38B6FF' };
@@ -32,9 +34,15 @@ export class BrushEngine {
     this.sizeIndex = 1; // 0 = S, 1 = M, 2 = L
     this.stayInLines = false;
 
+    this.palmGuard = new PalmGuard(loadPalmMode());
     this.undoStack = [];
     this.isDrawing = false;
     this.activePointerId = null;
+    this.activePointerType = null;
+    this.activeStrokeStart = 0;
+    this.activeStrokeUndoPushed = false;
+    this.activeEraserOverride = false;
+    this.lastTouchAction = null;
     this.lastPt = null;
     this.hue = 0;
     this.activeRegionId = 0;
@@ -55,10 +63,36 @@ export class BrushEngine {
   }
 
   _bindEvents() {
+    this.canvas.addEventListener('pointerover', (e) => this.palmGuard.onHoverMove(e));
+    this.canvas.addEventListener('pointerenter', (e) => this.palmGuard.onHoverMove(e));
     this.canvas.addEventListener('pointerdown', (e) => this._onDown(e));
     this.canvas.addEventListener('pointermove', (e) => this._onMove(e));
     this.canvas.addEventListener('pointerup', (e) => this._onUp(e));
-    this.canvas.addEventListener('pointercancel', (e) => this._onUp(e));
+    this.canvas.addEventListener('pointercancel', (e) => this._onCancel(e));
+    window.addEventListener('blur', () => this.resetPointers());
+  }
+
+  getPalmMode() {
+    return this.palmGuard.mode;
+  }
+
+  setPalmMode(mode) {
+    const saved = savePalmMode(mode);
+    this.palmGuard.setMode(saved);
+    return saved;
+  }
+
+  resetPointers() {
+    this.palmGuard.reset();
+    this.isDrawing = false;
+    this.activePointerId = null;
+    this.activePointerType = null;
+    this.activeStrokeStart = 0;
+    this.activeStrokeUndoPushed = false;
+    this.activeEraserOverride = false;
+    this.lastTouchAction = null;
+    this.lastPt = null;
+    this.activeRegionId = 0;
   }
 
   _getCanvasPoint(e) {
@@ -92,7 +126,35 @@ export class BrushEngine {
   }
 
   isUsingPattern() {
-    return this.tool !== 'eraser' && this.tool !== 'stamp' && this.paintMode === 'pattern';
+    return this.tool !== 'eraser' && this.tool !== 'stamp' && !this.activeEraserOverride && this.paintMode === 'pattern';
+  }
+
+  _activeStrokeInfo() {
+    if (this.isDrawing) {
+      return {
+        pointerId: this.activePointerId,
+        pointerType: this.activePointerType,
+        startTime: this.activeStrokeStart
+      };
+    }
+    return this.lastTouchAction;
+  }
+
+  _silentRollback() {
+    if (this.undoStack.length > 0) {
+      const prev = this.undoStack.pop();
+      this.ctx.putImageData(prev, 0, 0);
+    }
+    this.isDrawing = false;
+    this.activePointerId = null;
+    this.activePointerType = null;
+    this.activeStrokeStart = 0;
+    this.activeStrokeUndoPushed = false;
+    this.activeEraserOverride = false;
+    this.lastTouchAction = null;
+    this.lastPt = null;
+    this.activeRegionId = 0;
+    this.onChange?.({ canUndo: this.undoStack.length > 0, dirty: false });
   }
 
   pushUndo() {
@@ -103,8 +165,10 @@ export class BrushEngine {
         this.undoStack.shift();
       }
       this.onChange?.({ canUndo: this.undoStack.length > 0, dirty: true });
+      return true;
     } catch {
       // ignore low-memory edge case
+      return false;
     }
   }
 
@@ -112,6 +176,7 @@ export class BrushEngine {
     if (this.undoStack.length === 0) return false;
     const prev = this.undoStack.pop();
     this.ctx.putImageData(prev, 0, 0);
+    this.lastTouchAction = null;
     sound.playUndo();
     this.onChange?.({ canUndo: this.undoStack.length > 0, dirty: true });
     return true;
@@ -121,6 +186,7 @@ export class BrushEngine {
     this.pushUndo();
     this.ctx.fillStyle = '#FFFFFF';
     this.ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+    this.lastTouchAction = null;
     sound.playClear();
     this.fx.burst(CANVAS_W * 0.5, CANVAS_H * 0.45, '#FFD600', 22);
     this.onChange?.({ canUndo: this.undoStack.length > 0, dirty: true });
@@ -130,42 +196,77 @@ export class BrushEngine {
     this.ctx.fillStyle = '#FFFFFF';
     this.ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
     this.undoStack = [];
+    this.resetPointers();
     this.onChange?.({ canUndo: false, dirty: false });
   }
 
   releaseMemory() {
     this.undoStack = [];
     this.patternCache.clear();
+    this.resetPointers();
   }
 
   _onDown(e) {
+    const decision = this.palmGuard.evaluateDown(e, this._activeStrokeInfo());
+
+    if (decision.cancelActiveTouch && this.isDrawing && this.activePointerType === 'touch' && this.activeStrokeUndoPushed) {
+      this._silentRollback();
+    }
+
+    if (!decision.allow) {
+      if (decision.notifyPenOnly) {
+        this.onPalmHint?.();
+      }
+      return;
+    }
+
+    if (decision.preemptTouch) {
+      if (this.isDrawing && this.activePointerType === 'touch' && this.activeStrokeUndoPushed) {
+        this._silentRollback();
+      } else if (this.lastTouchAction?.undoPushed) {
+        this._silentRollback();
+      }
+    }
+
     if (this.isDrawing) return;
+
     sound.unlock();
     e.preventDefault();
     this.canvas.setPointerCapture?.(e.pointerId);
     const pt = this._getCanvasPoint(e);
+    const pType = e.pointerType || 'touch';
 
     if (this.tool === 'bucket') {
-      this._applyBucketFill(pt.x, pt.y);
+      const undoPushed = this._applyBucketFill(pt.x, pt.y);
+      this.lastTouchAction = pType === 'touch' && undoPushed
+        ? { pointerId: e.pointerId, pointerType: 'touch', startTime: performance.now(), undoPushed: true }
+        : null;
       return;
     }
 
     if (this.tool === 'stamp') {
-      this.pushUndo();
+      const undoPushed = this.pushUndo();
       const size = this._getStrokeSize();
       drawSticker(this.ctx, this.stickerId, pt.x, pt.y, size);
       sound.playStampPop();
       this.fx.burst(pt.x, pt.y, null, 18);
       this.onChange?.({ canUndo: true, dirty: true });
+      this.lastTouchAction = pType === 'touch' && undoPushed
+        ? { pointerId: e.pointerId, pointerType: 'touch', startTime: performance.now(), undoPushed: true }
+        : null;
       return;
     }
 
-    this.pushUndo();
+    this.activeStrokeUndoPushed = this.pushUndo();
     this.isDrawing = true;
     this.activePointerId = e.pointerId;
+    this.activePointerType = pType;
+    this.activeStrokeStart = performance.now();
+    this.activeEraserOverride = isStylusEraser(e);
+    this.lastTouchAction = null;
     this.lastPt = pt;
 
-    const useClip = this.stayInLines && this.tool !== 'eraser';
+    const useClip = this.stayInLines && this.tool !== 'eraser' && !this.activeEraserOverride;
     this.activeRegionId = useClip ? this.regions.getRegionAt(pt.x, pt.y) : 0;
 
     if (useClip && this.activeRegionId > 0) {
@@ -184,7 +285,7 @@ export class BrushEngine {
     }
 
     const usingPattern = this.isUsingPattern();
-    const isMagic = usingPattern || (this.tool !== 'eraser' && this.tool !== 'stamp' && this.color.type !== 'solid');
+    const isMagic = usingPattern || (this.tool !== 'eraser' && this.tool !== 'stamp' && !this.activeEraserOverride && this.color.type !== 'solid');
     const trailColor = usingPattern
       ? (PATTERN_COLOR_MAP.get(this.patternId) || null)
       : (this.color.type === 'rainbow' ? null : this.color.hex);
@@ -198,6 +299,22 @@ export class BrushEngine {
   }
 
   _onMove(e) {
+    const moveDec = this.palmGuard.evaluateMove(e, this._activeStrokeInfo());
+    if (moveDec.preemptTouch) {
+      if (this.isDrawing && this.activePointerType === 'touch' && this.activeStrokeUndoPushed) {
+        this._silentRollback();
+      } else if (this.lastTouchAction?.undoPushed) {
+        this._silentRollback();
+      }
+      return;
+    }
+    if (moveDec.cancelAsPalm) {
+      if (this.isDrawing && this.activePointerType === 'touch' && this.activeStrokeUndoPushed) {
+        this._silentRollback();
+      }
+      return;
+    }
+
     if (!this.isDrawing || e.pointerId !== this.activePointerId) return;
     e.preventDefault();
 
@@ -219,7 +336,7 @@ export class BrushEngine {
         this._compositeClippedStroke();
       }
       const usingPattern = this.isUsingPattern();
-      const isMagic = usingPattern || (this.tool !== 'eraser' && this.tool !== 'stamp' && this.color.type !== 'solid');
+      const isMagic = usingPattern || (this.tool !== 'eraser' && this.tool !== 'stamp' && !this.activeEraserOverride && this.color.type !== 'solid');
       const trailColor = usingPattern
         ? (PATTERN_COLOR_MAP.get(this.patternId) || null)
         : (this.color.type === 'rainbow' ? null : this.color.hex);
@@ -227,19 +344,51 @@ export class BrushEngine {
       if (isMagic) {
         sound.playMagicTwinkle();
         this.fx.trail(this.lastPt.x, this.lastPt.y, trailColor);
-      } else if (Math.random() < 0.28 && this.tool !== 'eraser') {
+      } else if (Math.random() < 0.28 && this.tool !== 'eraser' && !this.activeEraserOverride) {
         this.fx.trail(this.lastPt.x, this.lastPt.y, this.color.hex);
       }
     }
   }
 
   _onUp(e) {
+    this.palmGuard.onUpOrCancel(e);
     if (!this.isDrawing || e.pointerId !== this.activePointerId) return;
     this.isDrawing = false;
     this.activePointerId = null;
+    this.activePointerType = null;
+    this.activeStrokeStart = 0;
+    this.activeStrokeUndoPushed = false;
+    this.activeEraserOverride = false;
     this.lastPt = null;
     this.activeRegionId = 0;
     this.onChange?.({ canUndo: this.undoStack.length > 0, dirty: true });
+  }
+
+  _onCancel(e) {
+    this.palmGuard.onUpOrCancel(e);
+    if (this.isDrawing && e.pointerId === this.activePointerId) {
+      if (this.activePointerType === 'touch' && this.activeStrokeUndoPushed) {
+        this._silentRollback();
+      } else {
+        this.isDrawing = false;
+        this.activePointerId = null;
+        this.activePointerType = null;
+        this.activeStrokeStart = 0;
+        this.activeStrokeUndoPushed = false;
+        this.activeEraserOverride = false;
+        this.lastPt = null;
+        this.activeRegionId = 0;
+      }
+      return;
+    }
+    if (
+      this.lastTouchAction &&
+      e.pointerId === this.lastTouchAction.pointerId &&
+      this.lastTouchAction.undoPushed &&
+      performance.now() - this.lastTouchAction.startTime <= 500
+    ) {
+      this._silentRollback();
+    }
   }
 
   _compositeClippedStroke() {
@@ -272,7 +421,7 @@ export class BrushEngine {
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
 
-    if (this.tool === 'eraser') {
+    if (this.tool === 'eraser' || this.activeEraserOverride) {
       ctx.strokeStyle = '#FFFFFF';
       ctx.lineWidth = size;
       ctx.beginPath();
@@ -363,9 +512,9 @@ export class BrushEngine {
 
   _applyBucketFill(x, y) {
     const regionId = this.regions.getRegionAt(x, y);
-    if (regionId <= 0) return;
+    if (regionId <= 0) return false;
 
-    this.pushUndo();
+    const undoPushed = this.pushUndo();
     const maskCanvas = this.regions.buildRegionMaskCanvas(regionId);
     const bounds = this.regions.getRegionBounds(regionId);
 
@@ -420,5 +569,6 @@ export class BrushEngine {
       : (this.color.type === 'solid' ? this.color.hex : null);
     this.fx.burst(x, y, burstColor, 20);
     this.onChange?.({ canUndo: true, dirty: true });
+    return undoPushed;
   }
 }

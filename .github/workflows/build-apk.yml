@@ -63,30 +63,31 @@ jobs:
         run: rm -f /tmp/sparkle-release.keystore
 
       - name: Stage APK for upload
-        run: cp android/app/build/outputs/apk/release/app-release.apk SparkleColoringBook-v1.2.2.apk
+        run: cp android/app/build/outputs/apk/release/app-release.apk SparkleColoringBook-v1.2.3.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: SparkleColoringBook-v1.2.2-apk
-          path: SparkleColoringBook-v1.2.2.apk
+          name: SparkleColoringBook-v1.2.3-apk
+          path: SparkleColoringBook-v1.2.3.apk
 
-      - name: Publish APK to GitHub Release v1.2.2
+      - name: Publish APK to GitHub Release v1.2.3
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if gh release view v1.2.2 >/dev/null 2>&1; then
-            gh release upload v1.2.2 SparkleColoringBook-v1.2.2.apk --clobber
+          if gh release view v1.2.3 >/dev/null 2>&1; then
+            gh release upload v1.2.3 SparkleColoringBook-v1.2.3.apk --clobber
           else
             printf '%s\n' \
-              '### Sparkle Coloring Book v1.2.2 (Adaptive Layout for Foldables, Phones & Tablets!)' \
+              '### Sparkle Coloring Book v1.2.3 (Smart Palm Rejection + Pen-Only Lock!)' \
               '' \
-              '- **Foldable & Unfolded Screen Support (Pixel 10 Pro Fold, etc.):** Removed the hard landscape lock and enabled `resizeableActivity="true"`, `density|fontScale` live config handling, and edge-to-edge display cutout drawing so folding/unfolding or rotating never letterboxes, restarts, or loses an in-progress drawing.' \
-              '- **Adaptive Top + Bottom Studio Dock:** On square/unfolded foldables and portrait phones/tablets (`max-aspect-ratio: 6/5`), the Coloring Studio switches cleanly to a **Top Action Bar + Full-Width Exact `10:7` Canvas + Bottom 2-Row Golden Art Dock** (horizontal swatch strip + all 7 tools) — more than doubling the usable coloring space while keeping the classic 3-column layout unchanged on wide tablets.' \
-              '- **Distortion-Free Artwork Everywhere:** Fixed vertical stretching on `.paper-frame` and gallery cards using container-query exact `10:7` sizing, added non-overlapping gallery card titles, responsive 2-row phone topbar, compact landscape-phone sizing, and adaptive sparkle bursts.' \
-              '- **Seamless In-Place Upgrade:** Signed with the exact same persistent release key as `v1.2.0`/`v1.2.1` — install `SparkleColoringBook-v1.2.2.apk` right over your existing app to keep all saved coloring progress!' \
+              '- **Smart Auto Palm Rejection (Always On):** Automatically ignores wide palm/wrist contacts, 3+ finger hand rests, and touches within 2.5 seconds of active stylus hover/drawing — while keeping single-finger coloring & passive capacitive styluses working naturally!' \
+              '- **Silent Accidental-Mark Rollback:** If Android cancels a resting palm (`ACTION_CANCEL`), a touch blooms into a palm, or a stylus lands right after an accidental touch, the stray mark is automatically rolled back with zero sound.' \
+              '- **1-Tap Pen-Only Lock Button:** New teal/emerald hand button right under Magic Stay-in-Lines locks the canvas to stylus/mouse only (great for resting a hand right on the screen!) and persists across sessions. UI buttons & colors still respond to fingers, and tapping the canvas 3 times in Pen-Only mode gently flashes the button as a reminder.' \
+              '- **Stylus Tail Eraser & Parent Sketchpad:** Active stylus eraser ends erase automatically, and the Parent Studio Draw tab now includes Smart Palm Rejection too.' \
+              '- **Seamless In-Place Upgrade:** Signed with the exact same persistent release key as `v1.2.0`/`v1.2.1`/`v1.2.2` — install `SparkleColoringBook-v1.2.3.apk` right over your existing app to keep all saved coloring progress!' \
               > /tmp/release-notes.md
-            gh release create v1.2.2 SparkleColoringBook-v1.2.2.apk \
-              --title "Sparkle Coloring Book v1.2.2 (Adaptive Foldable & Phone Layout)" \
+            gh release create v1.2.3 SparkleColoringBook-v1.2.3.apk \
+              --title "Sparkle Coloring Book v1.2.3 (Palm Rejection + Pen-Only Lock)" \
               --notes-file /tmp/release-notes.md
           fi

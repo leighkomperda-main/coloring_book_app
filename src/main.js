@@ -59,6 +59,7 @@ const btnClear = document.getElementById('btn-clear');
 const btnSave = document.getElementById('btn-save');
 const btnUndo = document.getElementById('btn-undo');
 const btnStayLines = document.getElementById('btn-stay-lines');
+const btnPalmReject = document.getElementById('btn-palm-reject');
 const btnSizeCycle = document.getElementById('btn-size-cycle');
 const sizeCurve = document.getElementById('size-curve');
 const sizeLabel = document.getElementById('size-label');
@@ -77,14 +78,24 @@ const lightboxTitle = document.getElementById('lightbox-title');
 // Engines
 const fx = new SparkleFx(fxCanvas);
 const regionEngine = new RegionEngine();
-const brushEngine = new BrushEngine(paintCanvas, regionEngine, fx, ({ canUndo, dirty }) => {
-  btnUndo.disabled = !canUndo;
-  if (dirty) {
-    isDirty = true;
-    pageClearedClean = false;
-    scheduleAutoSave();
+const brushEngine = new BrushEngine(
+  paintCanvas,
+  regionEngine,
+  fx,
+  ({ canUndo, dirty }) => {
+    btnUndo.disabled = !canUndo;
+    if (dirty) {
+      isDirty = true;
+      pageClearedClean = false;
+      scheduleAutoSave();
+    }
+  },
+  () => {
+    showToast('Pen-Only Mode ON — tap ✋ for fingers!');
+    btnPalmReject.classList.add('hint-pulse');
+    setTimeout(() => btnPalmReject.classList.remove('hint-pulse'), 1400);
   }
-});
+);
 
 const parentStudio = new ParentStudio(async () => {
   await refreshData();
@@ -109,6 +120,15 @@ function updateSoundUi() {
   soundToggleBtn.classList.toggle('muted', !on);
   soundOnIcon.classList.toggle('hidden', !on);
   soundOffIcon.classList.toggle('hidden', on);
+}
+
+function updatePalmUi() {
+  const isPenOnly = brushEngine.getPalmMode() === 'pen-only';
+  btnPalmReject.classList.toggle('active', isPenOnly);
+  btnPalmReject.setAttribute('aria-pressed', String(isPenOnly));
+  btnPalmReject.title = isPenOnly
+    ? 'Pen-Only Mode ON (Tap for Pen + Finger)'
+    : 'Smart Palm Rejection ON (Tap for Pen-Only)';
 }
 
 function updateSizeUi() {
@@ -585,6 +605,22 @@ function bindEvents() {
     }
   });
 
+  btnPalmReject.addEventListener('click', () => {
+    const next = brushEngine.getPalmMode() === 'pen-only' ? 'smart' : 'pen-only';
+    brushEngine.setPalmMode(next);
+    const isPenOnly = next === 'pen-only';
+    updatePalmUi();
+    sound.playToggle(isPenOnly);
+    showToast(isPenOnly ? 'Pen-Only Mode ON! Rest your hand freely ✋' : 'Smart Palm Rejection ON (Pen + Finger)');
+    if (isPenOnly) {
+      if (isBottomDockLayout()) {
+        fx.burst(CANVAS_W * 0.88, 52, '#34D399', 16);
+      } else {
+        fx.burst(110, CANVAS_H * 0.82, '#34D399', 16);
+      }
+    }
+  });
+
   // Right tray size cycle & bucket toggle
   btnSizeCycle.addEventListener('click', () => {
     brushEngine.sizeIndex = (brushEngine.sizeIndex + 1) % 3;
@@ -606,12 +642,16 @@ function bindEvents() {
 
   // Auto-save progress if app goes to background on tablet
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden && currentPage) saveCurrentProgress();
+    if (document.hidden) {
+      brushEngine.resetPointers();
+      if (currentPage) saveCurrentProgress();
+    }
   });
 }
 
 async function init() {
   updateSoundUi();
+  updatePalmUi();
   updateSizeUi();
   renderCategories();
   renderTools();

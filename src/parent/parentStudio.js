@@ -5,6 +5,7 @@
 // 4. My Pages (Manage/delete custom pages)
 
 import { CANVAS_W, CANVAS_H } from '../engine/regionEngine.js';
+import { PalmGuard } from '../engine/palmGuard.js';
 import {
   normalizeImageFile,
   renderTransformedSource,
@@ -181,7 +182,12 @@ export class ParentStudio {
     this.drawCategory = document.getElementById('pdraw-category');
     this.drawTool = 'pen';
     this.drawUndoStack = [];
+    this.drawPalmGuard = new PalmGuard('smart');
     this.isDrawing = false;
+    this.drawPointerId = null;
+    this.drawPointerType = null;
+    this.drawStartTime = 0;
+    this.drawUndoPushed = false;
     this.lastPt = null;
 
     // Tab 4: Manage
@@ -693,27 +699,77 @@ export class ParentStudio {
       sound.playClear();
     });
 
+    const activeDrawInfo = () => (
+      this.isDrawing
+        ? { pointerId: this.drawPointerId, pointerType: this.drawPointerType, startTime: this.drawStartTime }
+        : null
+    );
+    const resetDrawState = () => {
+      this.isDrawing = false;
+      this.drawPointerId = null;
+      this.drawPointerType = null;
+      this.drawStartTime = 0;
+      this.drawUndoPushed = false;
+      this.lastPt = null;
+    };
+    const silentDrawRollback = () => {
+      if (this.drawUndoStack.length > 0) {
+        this.drawCtx.putImageData(this.drawUndoStack.pop(), 0, 0);
+      }
+      resetDrawState();
+    };
+
+    this.drawCanvas.addEventListener('pointerover', (e) => this.drawPalmGuard.onHoverMove(e));
+    this.drawCanvas.addEventListener('pointerenter', (e) => this.drawPalmGuard.onHoverMove(e));
     this.drawCanvas.addEventListener('pointerdown', (e) => {
+      const dec = this.drawPalmGuard.evaluateDown(e, activeDrawInfo());
+      if (dec.cancelActiveTouch && this.isDrawing && this.drawPointerType === 'touch' && this.drawUndoPushed) {
+        silentDrawRollback();
+      }
+      if (!dec.allow) return;
+      if (dec.preemptTouch && this.isDrawing && this.drawPointerType === 'touch' && this.drawUndoPushed) {
+        silentDrawRollback();
+      }
+      if (this.isDrawing) return;
+
       e.preventDefault();
       this.drawCanvas.setPointerCapture?.(e.pointerId);
-      this._pushDrawUndo();
+      this.drawUndoPushed = this._pushDrawUndo();
       this.isDrawing = true;
+      this.drawPointerId = e.pointerId;
+      this.drawPointerType = e.pointerType || 'touch';
+      this.drawStartTime = performance.now();
       this.lastPt = this._getDrawPt(e);
       this._drawLine(this.lastPt, this.lastPt);
     });
     this.drawCanvas.addEventListener('pointermove', (e) => {
-      if (!this.isDrawing) return;
+      const moveDec = this.drawPalmGuard.evaluateMove(e, activeDrawInfo());
+      if (moveDec.preemptTouch || moveDec.cancelAsPalm) {
+        if (this.isDrawing && this.drawPointerType === 'touch' && this.drawUndoPushed) {
+          silentDrawRollback();
+        }
+        return;
+      }
+      if (!this.isDrawing || e.pointerId !== this.drawPointerId) return;
       e.preventDefault();
       const pt = this._getDrawPt(e);
       this._drawLine(this.lastPt, pt);
       this.lastPt = pt;
     });
-    const endDraw = () => {
-      this.isDrawing = false;
-      this.lastPt = null;
-    };
-    this.drawCanvas.addEventListener('pointerup', endDraw);
-    this.drawCanvas.addEventListener('pointercancel', endDraw);
+    this.drawCanvas.addEventListener('pointerup', (e) => {
+      this.drawPalmGuard.onUpOrCancel(e);
+      if (e.pointerId === this.drawPointerId) resetDrawState();
+    });
+    this.drawCanvas.addEventListener('pointercancel', (e) => {
+      this.drawPalmGuard.onUpOrCancel(e);
+      if (this.isDrawing && e.pointerId === this.drawPointerId) {
+        if (this.drawPointerType === 'touch' && this.drawUndoPushed) {
+          silentDrawRollback();
+        } else {
+          resetDrawState();
+        }
+      }
+    });
 
     document.getElementById('btn-save-pdraw').addEventListener('click', async () => {
       const dataUrl = this.drawCanvas.toDataURL('image/png');
@@ -1247,8 +1303,10 @@ export class ParentStudio {
     try {
       this.drawUndoStack.push(this.drawCtx.getImageData(0, 0, CANVAS_W, CANVAS_H));
       if (this.drawUndoStack.length > 10) this.drawUndoStack.shift();
+      return true;
     } catch {
       // ignore
+      return false;
     }
   }
 
