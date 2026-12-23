@@ -1,338 +1,413 @@
+// 10 uniquely composed, richly detailed Princess & Treats coloring pages.
+// Intricate gowns, confectionery piping, ornate flat-lays, and fairytale scenes!
+
 import {
-  wrapSvg, INK, cloud, sun, hills, doubleHills, star, sparkle, heart, daisy,
-  kawaiiEyes, rainbowArch, bubbles, seaweed, crown, shell, starfish, butterfly, picketFence
-} from './svgHelpers.js';
+  INK, wrapRichSvg, mandalaRing, patternStrip, roseBloom, tulipFlower, sunflowerBloom,
+  fernCluster, scallopGrid, brickCourses, buntingArch, ornateLantern, tileFloor,
+  stainedGlassArch, happyEyes, puffyCloud, coralFan, nautilusSpiral
+} from './ornamentHelpers.js';
 
 export const PRINCESS_TREAT_PAGES = [
   {
     id: 'treat-princess',
     category: 'princess-treats',
-    title: 'Sparkle Princess',
-    svg: wrapSvg(`
-      ${sparkle(190, 175, 34)}
-      ${sparkle(1010, 175, 34)}
-      ${star(315, 315, 28, 12)}
-      ${star(885, 315, 28, 12)}
-      ${heart(215, 515, 26)}
-      ${heart(985, 515, 26)}
-      ${hills(710, 695)}
-      <!-- Flowing royal ballgown -->
-      <path d="M510 420 L690 420 L855 745 Q600 795 345 745 Z" fill="#FFFFFF"/>
-      <path d="M475 565 Q600 620 725 565" fill="none" stroke-width="6"/>
-      <path d="M395 685 Q500 640 600 685 Q700 640 805 685" fill="none" stroke-width="6"/>
-      ${heart(600, 645, 28)}
-      <!-- Puffy sleeves & waving arms -->
-      <circle cx="485" cy="425" r="40" fill="#FFFFFF"/>
-      <circle cx="715" cy="425" r="40" fill="#FFFFFF"/>
-      <path d="M460 440 L375 390" fill="none" stroke-width="26"/>
-      <path d="M460 440 L375 390" stroke="#FFFFFF" stroke-width="14"/>
-      <path d="M740 440 L835 375" fill="none" stroke-width="26"/>
-      <path d="M740 440 L835 375" stroke="#FFFFFF" stroke-width="14"/>
-      <line x1="840" y1="370" x2="900" y2="270" stroke-width="7"/>
-      ${star(912, 245, 34, 15)}
-      <!-- Princess hair & head -->
-      <path d="M465 365 C430 225 505 145 600 145 C695 145 770 225 735 365 C755 415 710 445 600 445 C490 445 445 415 465 365 Z" fill="#FFFFFF"/>
-      <circle cx="600" cy="300" r="110" fill="#FFFFFF"/>
-      <path d="M492 275 Q555 215 600 248 Q645 215 708 275" fill="#FFFFFF"/>
-      ${crown(600, 150, 0.72)}
-      ${kawaiiEyes(600, 302, 40, 14)}
-      <ellipse cx="528" cy="336" rx="18" ry="11" fill="#FFFFFF"/>
-      <ellipse cx="672" cy="336" rx="18" ry="11" fill="#FFFFFF"/>
-      <path d="M570 350 Q600 378 630 350" fill="none" stroke-width="5.5"/>
+    title: 'Balcony Rose Princess',
+    difficulty: 'storybook',
+    svg: wrapRichSvg(`
+      <!-- Distant castle spires & rolling horizon -->
+      <path d="M14 432 Q340 375 600 412 T1186 385 L1186 826 L14 826 Z"/>
+      <rect x="920" y="218" width="96" height="195"/><polygon points="902,218 968,118 1034,218"/>
+      <rect x="1035" y="268" width="68" height="145"/><polygon points="1024,268 1069,192 1114,268"/>
+      <!-- Draped royal curtains framing balcony -->
+      <path d="M14 14 L250 14 Q165 215 190 540 L14 540 Z"/>
+      <path d="M1186 14 L950 14 Q1035 215 1010 540 L1186 540 Z"/>
+      <!-- Grand stone palace balustrade -->
+      <rect x="14" y="512" width="1172" height="28" rx="6"/>
+      ${Array.from({length:12},(_,i)=>`<rect x="${58+i*98}" y="540" width="26" height="96" rx="6"/>`).join('')}
+      <rect x="14" y="636" width="1172" height="190"/>
+      ${tileFloor(14, 636, 1172, 190, 12, 3)}
+      <!-- Two songbirds perched on stone rail -->
+      <g transform="translate(268,488)"><ellipse cx="0" cy="0" rx="28" ry="18"/><circle cx="24" cy="-16" r="14"/><polygon points="36,-18 52,-12 36,-6"/></g>
+      <g transform="translate(932,488)"><ellipse cx="0" cy="0" rx="28" ry="18"/><circle cx="-24" cy="-16" r="14"/><polygon points="-36,-18 -52,-12 -36,-6"/></g>
+      <!-- Hero Storybook Princess in ornate diamond-paneled gown holding rose bouquet -->
+      <g transform="translate(600,455)">
+        <!-- Flowing ballgown with lace tiers & diamond strip -->
+        <path d="M-86 -24 L86 -24 L258 312 Q0 368 -258 312 Z"/>
+        <path d="M-136 104 Q0 156 136 104" fill="none" stroke-width="6"/>
+        <path d="M-188 216 Q-94 178 0 216 Q94 178 188 216" fill="none" stroke-width="6"/>
+        ${patternStrip(-166, 224, 332, 38, 'diamonds', 8)}
+        ${patternStrip(-122, 114, 244, 30, 'hearts', 6)}
+        <!-- Puffy sleeves & bouquet -->
+        <circle cx="-102" cy="-20" r="42"/><circle cx="102" cy="-20" r="42"/>
+        <path d="M-126 0 L-172 68 L-84 96" fill="none" stroke-width="26"/>
+        <path d="M-126 0 L-172 68 L-84 96" fill="none" stroke="#FFFFFF" stroke-width="14"/>
+        <path d="M126 0 L198 -68" fill="none" stroke-width="26"/>
+        <path d="M126 0 L198 -68" fill="none" stroke="#FFFFFF" stroke-width="14"/>
+        <line x1="202" y1="-72" x2="256" y2="-168" stroke-width="7"/>
+        <polygon points="268,-212 280,-182 312,-178 288,-158 294,-128 268,-144 242,-128 248,-158 224,-178 256,-182"/>
+        <!-- Rose bouquet cradled left -->
+        <polygon points="-136,144 -68,144 -102,226"/>
+        ${roseBloom(-128, 122, 18)}${roseBloom(-98, 108, 20)}${roseBloom(-72, 126, 17)}
+        <!-- Flowing hair, crown, smiling face -->
+        <path d="M-132 -84 C-166 -224 -94 -304 0 -304 C94 -304 166 -224 132 -84 C150 -36 104 -10 0 -10 C-104 -10 -150 -36 -132 -84 Z"/>
+        <circle cx="0" cy="-148" r="106"/>
+        <path d="M-104 -172 Q-42 -232 0 -198 Q42 -232 104 -172 Z"/>
+        <path d="M-64 -248 L-72 -316 L-28 -276 L0 -336 L28 -276 L72 -316 L64 -248 Z"/>
+        <circle cx="0" cy="-274" r="10"/><circle cx="-36" cy="-266" r="8"/><circle cx="36" cy="-266" r="8"/>
+        ${happyEyes(0, -144, 38, 12, true)}
+        <path d="M-26 -104 Q0 -76 26 -104" fill="none" stroke-width="5.5"/>
+      </g>
     `)
   },
   {
     id: 'treat-mermaid',
     category: 'princess-treats',
-    title: 'Ocean Mermaid',
-    svg: wrapSvg(`
-      ${bubbles([[180, 175, 32], [250, 260, 18], [1020, 170, 36], [945, 275, 20]])}
-      ${seaweed(105, 760, 260, 28)}
-      ${seaweed(1095, 760, 260, 28)}
-      <!-- Ocean rock seat -->
-      <path d="M220 795 C235 610 465 565 610 615 C745 585 835 660 835 795 Z" fill="#FFFFFF"/>
-      <!-- Shimmering mermaid tail -->
-      <path d="M585 525 C735 535 845 615 925 605 C965 545 1035 530 1055 570 C1065 615 1005 645 955 645 C1000 675 1035 730 995 755 C955 775 915 715 905 665 C755 685 605 640 535 580 Z" fill="#FFFFFF"/>
-      <path d="M685 555 Q695 595 660 615" fill="none"/>
-      <path d="M765 585 Q775 625 740 640" fill="none"/>
-      <!-- Arms & torso -->
-      <path d="M475 430 L385 495" fill="none" stroke-width="28"/>
-      <path d="M475 430 L385 495" stroke="#FFFFFF" stroke-width="15"/>
-      <path d="M585 430 L690 480" fill="none" stroke-width="28"/>
-      <path d="M585 430 L690 480" stroke="#FFFFFF" stroke-width="15"/>
-      <path d="M480 405 L580 405 L600 545 L460 545 Z" fill="#FFFFFF"/>
-      ${shell(500, 465, 0.42)}
-      ${shell(560, 465, 0.42)}
-      <!-- Flowing mermaid hair & head -->
-      <path d="M385 405 C355 215 470 150 530 150 C635 150 705 235 665 385 C695 450 615 460 530 435 C445 455 375 445 385 405 Z" fill="#FFFFFF"/>
-      <circle cx="530" cy="300" r="108" fill="#FFFFFF"/>
-      ${starfish(455, 225, 30, -15)}
-      ${kawaiiEyes(530, 302, 38, 13)}
-      <path d="M502 346 Q530 372 558 346" fill="none" stroke-width="5.5"/>
-      ${shell(340, 720, 0.85)}
+    title: 'Coral Throne Mermaid',
+    difficulty: 'storybook',
+    svg: wrapRichSvg(`
+      <!-- Framed kelp arches & coral garden -->
+      <path d="M14 735 Q360 668 600 726 T1186 704 L1186 826 L14 826 Z"/>
+      ${coralFan(115, 725, 1.35, false)}${coralFan(1085, 725, 1.35, true)}
+      ${nautilusSpiral(245, 772, 48)}${nautilusSpiral(955, 772, 48)}
+      <!-- Grand scalloped clam-shell coral throne behind mermaid -->
+      <path d="M272 628 C252 248 424 128 538 128 C652 128 824 248 804 628 Z"/>
+      ${[0,1,2,3,4,5,6].map(i=>`<path d="M${316+i*74} 628 Q${342+i*64} 388 538 136" fill="none" stroke-width="4.5"/>`).join('')}
+      <!-- Mermaid Princess with braided pearl hair & scalloped scale tail -->
+      <g transform="translate(538,448)">
+        <path d="M62 88 C212 96 312 182 396 172 C438 114 508 98 524 136 C536 184 472 214 426 214 C470 244 504 298 462 322 C422 342 384 282 376 232 C226 254 78 206 10 144 Z"/>
+        <!-- Tail scale pattern rows -->
+        ${[0,1,2,3,4].map(i=>`<path d="M${122+i*54} ${118+i*18} Q${136+i*54} ${160+i*18} ${104+i*54} ${186+i*18}" fill="none" stroke-width="4"/>`).join('')}
+        <path d="M-58 2 L58 2 L76 126 L-76 126 Z"/>
+        <!-- Ornate shell bodice -->
+        <path d="M-52 38 Q-28 2 -6 38 Q-28 56 -52 38 Z"/><path d="M6 38 Q28 2 52 38 Q28 56 6 38 Z"/>
+        <!-- Waving arms -->
+        <path d="M-64 18 L-148 64" fill="none" stroke-width="26"/>
+        <path d="M-64 18 L-148 64" fill="none" stroke="#FFFFFF" stroke-width="14"/>
+        <path d="M64 18 L156 -24" fill="none" stroke-width="26"/>
+        <path d="M64 18 L156 -24" fill="none" stroke="#FFFFFF" stroke-width="14"/>
+        <!-- Braided hair studded with pearls -->
+        <path d="M-136 -38 C-166 -212 -64 -268 0 -268 C88 -268 148 -202 122 -52 C146 -4 68 8 0 -16 C-68 8 -144 4 -136 -38 Z"/>
+        <circle cx="0" cy="-126" r="98"/>
+        <circle cx="-110" cy="-94" r="14"/><circle cx="-122" cy="-54" r="14"/><circle cx="114" cy="-84" r="14"/>
+        <!-- Pearl tiara -->
+        <path d="M-52 -218 L-42 -266 L0 -238 L42 -266 L52 -218 Z"/>
+        ${happyEyes(0, -124, 34, 12, true)}
+        <path d="M-24 -86 Q0 -62 24 -86" fill="none" stroke-width="5"/>
+      </g>
+      <!-- Cute seahorses flanking throne -->
+      ${[[215,320,1],[945,295,-1]].map(([x,y,d])=>`<g transform="translate(${x},${y}) scale(${d},1)"><path d="M0 -64 C32 -64 36 -22 14 -12 C42 18 32 76 0 92 C-22 104 -18 136 8 128 C28 122 22 96 4 98" fill="none" stroke-width="18"/><path d="M0 -64 C32 -64 36 -22 14 -12 C42 18 32 76 0 92" fill="none" stroke="#FFFFFF" stroke-width="9"/><polygon points="24,-46 58,-38 24,-30"/><circle cx="8" cy="-46" r="4.5" fill="${INK}" stroke="none"/></g>`).join('')}
     `)
   },
   {
     id: 'treat-tiara-wand',
     category: 'princess-treats',
-    title: 'Tiara & Magic Wand',
-    svg: wrapSvg(`
-      ${sparkle(195, 195, 38)}
-      ${sparkle(1005, 190, 38)}
-      ${star(235, 650, 36, 16)}
-      ${star(965, 645, 36, 16)}
-      ${heart(600, 115, 32)}
-      <!-- Grand Royal Tiara -->
-      ${crown(435, 330, 2.35)}
-      <!-- Magic Star Wand diagonal on right -->
-      <g transform="translate(885, 455) rotate(24)">
-        <rect x="-18" y="-85" width="36" height="360" rx="18" fill="#FFFFFF"/>
-        <path d="M-24 -65 Q-95 -115 -65 -35 Q-15 -25 -24 -65 Z" fill="#FFFFFF"/>
-        <path d="M24 -65 Q95 -115 65 -35 Q15 -25 24 -65 Z" fill="#FFFFFF"/>
-        ${star(0, -145, 92, 42)}
+    title: 'Royal Vanity Jewels',
+    difficulty: 'detailed',
+    detailed: true,
+    svg: wrapRichSvg(`
+      <!-- Ornate lace doily centerpiece on royal vanity tabletop -->
+      <ellipse cx="600" cy="436" rx="512" ry="332"/>
+      ${mandalaRing(600, 436, 360, 428, 28, false)}
+      <ellipse cx="600" cy="436" rx="368" ry="236"/>
+      <!-- Filigree jeweled tiara top-center -->
+      <g transform="translate(600,256)">
+        <path d="M-196 68 L-212 -46 L-122 16 L-82 -82 L-34 6 L0 -122 L34 6 L82 -82 L122 16 L212 -46 L196 68 Z"/>
+        <rect x="-196" y="68" width="392" height="32" rx="10"/>
+        ${[-140,-70,0,70,140].map(x=>`<circle cx="${x}" cy="84" r="10"/>`).join('')}
+        <polygon points="0,-68 18,-36 0,-4 -18,-36"/>
+        <circle cx="-82" cy="-24" r="14"/><circle cx="82" cy="-24" r="14"/>
       </g>
-      <!-- Big Sparkling Diamond Gems below -->
-      <polygon points="345,585 455,585 505,645 400,765 295,645" fill="#FFFFFF"/>
-      <line x1="295" y1="645" x2="505" y2="645"/>
-      <line x1="345" y1="585" x2="400" y2="765"/>
-      <line x1="455" y1="585" x2="400" y2="765"/>
-      <circle cx="625" cy="675" r="76" fill="#FFFFFF"/>
-      ${heart(625, 675, 40)}
+      <!-- Ornate antique oval hand mirror left -->
+      <g transform="translate(278,448) rotate(-18)">
+        <ellipse cx="0" cy="-78" rx="96" ry="126"/>
+        <ellipse cx="0" cy="-78" rx="70" ry="96"/>
+        <rect x="-18" y="42" width="36" height="176" rx="16"/>
+        ${roseBloom(0, 62, 18)}
+      </g>
+      <!-- Open gemstone jewelry chest bottom-center overflowing with pearls -->
+      <g transform="translate(600,568)">
+        <rect x="-152" y="-16" width="304" height="132" rx="12"/>
+        <path d="M-152 -16 L-126 -108 L126 -108 L152 -16 Z"/>
+        ${patternStrip(-136, 18, 272, 32, 'diamonds', 7)}
+        <!-- Spilling pearl necklace -->
+        ${Array.from({length:12},(_,i)=>`<circle cx="${-122+i*22}" cy="${-12+Math.sin(i*0.55)*16}" r="11"/>`).join('')}
+        <rect x="-24" y="60" width="48" height="34" rx="6"/>
+      </g>
+      <!-- Ribbon-wrapped star scepter wand diagonal right -->
+      <g transform="translate(916,448) rotate(22)">
+        <rect x="-16" y="-76" width="32" height="310" rx="16"/>
+        ${patternStrip(-16, -24, 32, 198, 'stripes', 5)}
+        <path d="M-24 -64 C-92 -106 -64 -26 -18 -46 Z"/><path d="M24 -64 C92 -106 64 -26 18 -46 Z"/>
+        <polygon points="0,-228 24,-166 90,-162 40,-118 56,-54 0,-92 -56,-54 -40,-118 -90,-162 -24,-166"/>
+        <circle cx="0" cy="-140" r="24"/>
+      </g>
+      <!-- Faceted perfume bottles & loose diamonds -->
+      <rect x="330" y="622" width="76" height="86" rx="16"/><rect x="352" y="592" width="32" height="30"/><circle cx="368" cy="582" r="14"/>
+      <polygon points="815,612 875,612 902,648 845,716 788,648"/>
+      <line x1="788" y1="648" x2="902" y2="648"/><line x1="815" y1="612" x2="845" y2="716"/><line x1="875" y1="612" x2="845" y2="716"/>
     `)
   },
   {
     id: 'treat-ice-cream',
     category: 'princess-treats',
-    title: 'Triple Ice Cream Sundae',
-    svg: wrapSvg(`
-      ${sparkle(215, 195, 36)}
-      ${sparkle(985, 195, 36)}
-      ${heart(235, 445, 30)}
-      ${heart(965, 445, 30)}
-      ${star(315, 660, 28, 13)}
-      ${star(885, 660, 28, 13)}
-      <!-- Big Waffle Cone -->
-      <path d="M445 445 L755 445 L600 795 Z" fill="#FFFFFF"/>
-      <line x1="485" y1="535" x2="715" y2="535"/>
-      <line x1="525" y1="625" x2="675" y2="625"/>
-      <line x1="560" y1="710" x2="640" y2="710"/>
-      <line x1="520" y1="445" x2="640" y2="700"/>
-      <line x1="680" y1="445" x2="560" y2="700"/>
-      <!-- Scoop 1 (Bottom) -->
-      <path d="M425 465 C385 405 435 315 600 315 C765 315 815 405 775 465 Q710 500 660 465 Q600 500 540 465 Q490 500 425 465 Z" fill="#FFFFFF"/>
-      <!-- Scoop 2 (Middle) -->
-      <path d="M455 345 C425 275 475 205 600 205 C725 205 775 275 745 345 Q680 378 635 345 Q600 378 565 345 Q520 378 455 345 Z" fill="#FFFFFF"/>
-      <!-- Scoop 3 (Top) -->
-      <circle cx="600" cy="195" r="92" fill="#FFFFFF"/>
-      ${kawaiiEyes(600, 190, 28, 10)}
-      <path d="M578 218 Q600 238 622 218" fill="none" stroke-width="5"/>
-      <!-- Cherry on top! -->
-      <circle cx="600" cy="84" r="34" fill="#FFFFFF"/>
-      <path d="M604 50 Q638 14 685 26" fill="none" stroke-width="7"/>
+    title: 'Parlor Ice Cream Sundae',
+    difficulty: 'storybook',
+    svg: wrapRichSvg(`
+      <!-- Retro soda-fountain striped wallpaper & checkered counter -->
+      ${patternStrip(14, 14, 1172, 575, 'stripes', 18)}
+      ${tileFloor(14, 589, 1172, 237, 12, 3)}
+      <!-- Two macarons & wafer jar flanking base -->
+      <g transform="translate(215,645)">
+        <rect x="-56" y="-44" width="112" height="32" rx="16"/><rect x="-56" y="-12" width="112" height="32" rx="16"/>
+        <rect x="-46" y="-82" width="108" height="30" rx="15"/><rect x="-46" y="-52" width="108" height="24" rx="12"/>
+      </g>
+      <g transform="translate(975,618)">
+        <rect x="-56" y="-126" width="112" height="162" rx="18"/><rect x="-46" y="-154" width="92" height="28" rx="8"/>
+        <line x1="-22" y1="-108" x2="-22" y2="18"/><line x1="18" y1="-108" x2="18" y2="18"/>
+      </g>
+      <!-- Fluted glass sundae pedestal bowl -->
+      <path d="M352 442 L848 442 C822 612 722 668 600 668 C478 668 378 612 352 442 Z"/>
+      ${[420,492,564,636,708,780].map(x=>`<line x1="${x}" y1="442" x2="${600+(x-600)*0.48}" y2="660" stroke-width="4.5"/>`).join('')}
+      <rect x="556" y="666" width="88" height="72" rx="12"/>
+      <ellipse cx="600" cy="744" rx="146" ry="30"/>
+      <!-- Wafer rolls & umbrella straw sticking out -->
+      <rect x="336" y="198" width="28" height="225" rx="8" transform="rotate(-24 350 310)"/>
+      <rect x="378" y="182" width="28" height="235" rx="8" transform="rotate(-14 392 299)"/>
+      <line x1="782" y1="398" x2="862" y2="148" stroke-width="10"/>
+      <path d="M776 168 Q862 66 942 162 Z"/>
+      <!-- Five differently textured ice-cream scoops with fudge drip -->
+      <circle cx="468" cy="392" r="96"/>
+      <circle cx="728" cy="392" r="96"/>
+      <circle cx="600" cy="356" r="108"/>
+      <circle cx="516" cy="242" r="88"/>
+      <circle cx="688" cy="248" r="84"/>
+      <circle cx="600" cy="148" r="82"/>
+      <!-- Fudge drip cap & cherry on top -->
+      <path d="M518 152 C518 68 682 68 682 152 Q652 192 632 152 Q600 202 568 152 Q542 190 518 152 Z"/>
+      <circle cx="600" cy="68" r="28"/>
+      <path d="M604 42 Q642 10 682 24" fill="none" stroke-width="6"/>
+      <!-- Cute sprinkles across scoops -->
+      ${[[448,376],[492,412],[698,378],[748,408],[576,348],[632,332],[512,232],[678,242]].map(([x,y],i)=>`<rect x="${x}" y="${y}" width="24" height="10" rx="5" transform="rotate(${i*35-45} ${x+12} ${y+5})"/>`).join('')}
+      ${happyEyes(600, 146, 26, 9, false)}
     `)
   },
   {
     id: 'treat-birthday-cake',
     category: 'princess-treats',
-    title: 'Birthday Cake & Balloons',
-    svg: wrapSvg(`
-      <!-- Balloons left & right -->
-      <line x1="205" y1="315" x2="225" y2="545" stroke-width="6"/>
-      <ellipse cx="205" cy="235" rx="76" ry="92" fill="#FFFFFF"/>
-      <line x1="995" y1="315" x2="975" y2="545" stroke-width="6"/>
-      <ellipse cx="995" cy="235" rx="76" ry="92" fill="#FFFFFF"/>
-      ${star(205, 235, 32, 14)}
-      ${heart(995, 235, 28)}
-      <!-- Plate -->
-      <ellipse cx="600" cy="745" rx="345" ry="44" fill="#FFFFFF"/>
-      <!-- Bottom tier -->
-      <rect x="345" y="545" width="510" height="190" rx="26" fill="#FFFFFF"/>
-      <path d="M345 595 Q395 635 445 595 Q495 635 545 595 Q595 635 645 595 Q695 635 745 595 Q795 635 855 595" fill="none" stroke-width="7"/>
-      <!-- Top tier -->
-      <rect x="425" y="385" width="350" height="165" rx="24" fill="#FFFFFF"/>
-      <path d="M425 435 Q475 475 525 435 Q575 475 625 435 Q675 475 725 435 Q755 460 775 435" fill="none" stroke-width="7"/>
-      <!-- 3 chunky candles -->
-      ${candle(505, 285)}
-      ${candle(600, 265)}
-      ${candle(695, 285)}
-      ${heart(485, 675, 24)}
-      ${heart(600, 675, 24)}
-      ${heart(715, 675, 24)}
-      ${sparkle(360, 160, 26)}
-      ${sparkle(840, 160, 26)}
+    title: 'Grand Celebration Cake',
+    difficulty: 'storybook',
+    svg: wrapRichSvg(`
+      ${buntingArch(28, 66, 1172, 66, 11, 56)}
+      <!-- Patterned balloons left & right -->
+      <line x1="165" y1="296" x2="215" y2="575" stroke-width="5"/>
+      <ellipse cx="165" cy="218" rx="68" ry="86"/>${patternStrip(102, 200, 126, 28, 'chevrons', 4)}
+      <line x1="1035" y1="296" x2="985" y2="575" stroke-width="5"/>
+      <ellipse cx="1035" cy="218" rx="68" ry="86"/>${patternStrip(972, 200, 126, 28, 'hearts', 4)}
+      <!-- Stacked ribboned gift boxes base left & right -->
+      <rect x="86" y="618" width="168" height="156" rx="10"/><rect x="156" y="618" width="28" height="156"/><rect x="86" y="684" width="168" height="24"/>
+      <path d="M170 618 C132 574 114 622 170 618 C226 622 208 574 170 618 Z"/>
+      <rect x="946" y="638" width="162" height="136" rx="10"/><rect x="1014" y="638" width="26" height="136"/>
+      <path d="M1027 638 C988 594 974 640 1027 638 C1080 640 1066 594 1027 638 Z"/>
+      <!-- Pedestal cake platter -->
+      <ellipse cx="600" cy="744" rx="340" ry="38"/>
+      <!-- 3-Tier elaborately piped birthday cake -->
+      <rect x="336" y="558" width="528" height="178" rx="22"/>
+      ${patternStrip(336, 616, 528, 48, 'diamonds', 10)}
+      <path d="M336 590 Q380 622 424 590 Q468 622 512 590 Q556 622 600 590 Q644 622 688 590 Q732 622 776 590 Q820 622 864 590" fill="none" stroke-width="6"/>
+      <rect x="408" y="408" width="384" height="152" rx="20"/>
+      ${patternStrip(408, 466, 384, 42, 'scallops', 8)}
+      <rect x="478" y="286" width="244" height="126" rx="18"/>
+      ${patternStrip(478, 336, 244, 34, 'hearts', 5)}
+      <!-- Piped roses along tiers -->
+      ${[385,495,600,705,815].map(x=>roseBloom(x, 706, 18)).join('')}
+      ${[456,600,744].map(x=>roseBloom(x, 536, 18)).join('')}
+      <!-- Five striped birthday candles & glowing flames -->
+      ${[508,554,600,646,692].map((x,i)=>`<rect x="${x-11}" y="${198+(i%2)*14}" width="22" height="${88-(i%2)*14}" rx="5"/><line x1="${x-11}" y1="${222+(i%2)*14}" x2="${x+11}" y2="${214+(i%2)*14}"/><line x1="${x-11}" y1="${252+(i%2)*14}" x2="${x+11}" y2="${244+(i%2)*14}"/><path d="M${x} ${188+(i%2)*14} C${x-16} ${172+(i%2)*14} ${x-6} ${140+(i%2)*14} ${x} ${136+(i%2)*14} C${x+6} ${140+(i%2)*14} ${x+16} ${172+(i%2)*14} ${x} ${188+(i%2)*14} Z"/>`).join('')}
     `)
   },
   {
     id: 'treat-donut-lollipop',
     category: 'princess-treats',
-    title: 'Donut & Lollipops',
-    svg: wrapSvg(`
-      ${sparkle(190, 165, 32)}
-      ${sparkle(1010, 165, 32)}
-      ${heart(600, 115, 28)}
-      <!-- Swirly lollipop left -->
-      <g transform="translate(220, 480) rotate(-14)">
-        <rect x="-12" y="85" width="24" height="235" rx="12" fill="#FFFFFF"/>
-        <circle cx="0" cy="-10" r="105" fill="#FFFFFF"/>
-        <path d="M0 -10 A20 20 0 0 1 20 -10 A42 42 0 0 1 -22 -10 A65 65 0 0 1 42 -10 A85 85 0 0 1 -42 -10" fill="none" stroke-width="8"/>
+    title: 'Candy Shop Display Window',
+    difficulty: 'storybook',
+    svg: wrapRichSvg(`
+      <!-- Scalloped candy-shop cafe awning across top -->
+      <path d="M14 14 L1186 14 L1186 126 Q1122 178 1058 126 Q994 178 930 126 Q866 178 802 126 Q738 178 674 126 Q610 178 546 126 Q482 178 418 126 Q354 178 290 126 Q226 178 162 126 Q98 178 14 126 Z"/>
+      ${[1,2,3,4,5,6,7,8,9].map(i=>`<line x1="${i*118}" y1="14" x2="${i*118}" y2="148" stroke-width="5"/>`).join('')}
+      <!-- Checkered counter -->
+      ${tileFloor(14, 650, 1172, 176, 12, 3)}
+      <!-- Left apothecary jar full of swirled lollipops & candy canes -->
+      <rect x="86" y="458" width="186" height="218" rx="34"/>
+      <rect x="116" y="424" width="126" height="36" rx="10"/>
+      <g transform="translate(132,336) rotate(-14)"><rect x="-8" y="44" width="16" height="125"/><circle cx="0" cy="-8" r="56"/><path d="M0 -8 A14 14 0 0 1 14 -8 A28 28 0 0 1 -16 -8 A42 42 0 0 1 28 -8" fill="none" stroke-width="5.5"/></g>
+      <g transform="translate(226,312) rotate(16)"><rect x="-8" y="44" width="16" height="150"/><circle cx="0" cy="-8" r="50"/><path d="M0 -8 A12 12 0 0 1 12 -8 A24 24 0 0 1 -14 -8 A36 36 0 0 1 24 -8" fill="none" stroke-width="5.5"/></g>
+      <!-- Right apothecary jar with peppermint wheels & wrapped bonbons -->
+      <rect x="928" y="478" width="186" height="198" rx="32"/>
+      <rect x="958" y="444" width="126" height="36" rx="10"/>
+      ${[[985,545],[1058,552],[1018,618],[968,622],[1066,626]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="28"/><path d="M${x} ${y-28} L${x} ${y+28} M${x-28} ${y} L${x+28} ${y}" stroke-width="3.5"/>`).join('')}
+      <!-- Center tiered donut stand with 4 uniquely decorated donuts -->
+      <ellipse cx="600" cy="708" rx="236" ry="30"/>
+      <rect x="578" y="446" width="44" height="262" rx="8"/>
+      <ellipse cx="600" cy="562" rx="218" ry="26"/>
+      <!-- Big centerpiece smiling frosted donut on top tier -->
+      <g transform="translate(600,356)">
+        <circle cx="0" cy="0" r="144"/>
+        <path d="M-136 0 C-112 52 -66 28 -36 74 C0 120 42 74 74 62 C108 42 132 42 136 0 C136 -96 76 -138 0 -138 C-76 -138 -136 -96 -136 0 Z"/>
+        <circle cx="0" cy="0" r="46"/>
+        ${[[-76,-72],[72,-68],[0,-96],[-96,0],[96,8]].map(([x,y],i)=>`<rect x="${x}" y="${y}" width="24" height="10" rx="5" transform="rotate(${i*38-30} ${x+12} ${y+5})"/>`).join('')}
+        ${happyEyes(0, -68, 32, 9, false)}
       </g>
-      <!-- Swirly lollipop right -->
-      <g transform="translate(980, 480) rotate(14)">
-        <rect x="-12" y="85" width="24" height="235" rx="12" fill="#FFFFFF"/>
-        <circle cx="0" cy="-10" r="105" fill="#FFFFFF"/>
-        <path d="M0 -10 A20 20 0 0 1 20 -10 A42 42 0 0 1 -22 -10 A65 65 0 0 1 42 -10 A85 85 0 0 1 -42 -10" fill="none" stroke-width="8"/>
-      </g>
-      <!-- Giant Smiling Frosted Donut in center! -->
-      <circle cx="600" cy="465" r="215" fill="#FFFFFF"/>
-      <path d="M398 465 C425 535 495 505 530 565 C575 630 635 585 675 565 C730 535 775 535 802 465 C802 335 715 262 600 262 C485 262 398 335 398 465 Z" fill="#FFFFFF"/>
-      <circle cx="600" cy="465" r="76" fill="#FFFFFF"/>
-      <!-- Sprinkles -->
-      <rect x="465" y="340" width="32" height="14" rx="7" transform="rotate(-28 481 347)" fill="#FFFFFF"/>
-      <rect x="705" y="335" width="32" height="14" rx="7" transform="rotate(24 721 342)" fill="#FFFFFF"/>
-      <rect x="580" y="295" width="32" height="14" rx="7" transform="rotate(10 596 302)" fill="#FFFFFF"/>
-      <rect x="445" y="465" width="32" height="14" rx="7" transform="rotate(42 461 472)" fill="#FFFFFF"/>
-      <rect x="720" y="458" width="32" height="14" rx="7" transform="rotate(-38 736 465)" fill="#FFFFFF"/>
-      ${kawaiiEyes(600, 356, 46, 12)}
+      <!-- Two smaller donuts on middle shelf -->
+      ${[[468,538],[732,538]].map(([x,y])=>`<g transform="translate(${x},${y})"><circle cx="0" cy="0" r="68"/><circle cx="0" cy="0" r="24"/>${[0,60,120,180,240,300].map(a=>`<circle cx="${(Math.cos(a*Math.PI/180)*46).toFixed(1)}" cy="${(Math.sin(a*Math.PI/180)*46).toFixed(1)}" r="7"/>`).join('')}</g>`).join('')}
+      <!-- Wrapped bonbons foreground -->
+      ${[[376,756],[824,756]].map(([x,y])=>`<g transform="translate(${x},${y})"><polygon points="-64,-24 -30,0 -64,24"/><polygon points="64,-24 30,0 64,24"/><ellipse cx="0" cy="0" rx="38" ry="26"/></g>`).join('')}
     `)
   },
   {
     id: 'treat-mushroom-house',
     category: 'princess-treats',
-    title: 'Fairy Mushroom House',
-    svg: wrapSvg(`
-      ${sun(155, 130, 52)}
-      ${cloud(1020, 145, 0.95)}
-      ${butterfly(295, 290, 0.85, -16)}
-      ${butterfly(930, 295, 0.82, 16)}
-      ${doubleHills()}
-      <!-- Cozy mushroom stem house -->
-      <path d="M440 430 L760 430 C775 565 805 645 815 720 L385 720 C395 645 425 565 440 430 Z" fill="#FFFFFF"/>
-      <!-- Giant polka-dot mushroom cap roof -->
-      <path d="M240 445 C240 165 960 165 960 445 Q600 505 240 445 Z" fill="#FFFFFF"/>
-      <circle cx="425" cy="300" r="44" fill="#FFFFFF"/>
-      <circle cx="615" cy="245" r="52" fill="#FFFFFF"/>
-      <circle cx="790" cy="320" r="40" fill="#FFFFFF"/>
-      <circle cx="345" cy="395" r="30" fill="#FFFFFF"/>
-      <circle cx="855" cy="405" r="28" fill="#FFFFFF"/>
-      <!-- Cute arched wooden door -->
-      <path d="M530 720 L530 570 A70 70 0 0 1 670 570 L670 720 Z" fill="#FFFFFF"/>
-      <circle cx="640" cy="645" r="10" fill="${INK}" stroke="none"/>
-      ${heart(600, 558, 20)}
-      <!-- Round window -->
-      <circle cx="465" cy="545" r="36" fill="#FFFFFF"/>
-      <line x1="465" y1="509" x2="465" y2="581"/>
-      <line x1="429" y1="545" x2="501" y2="545"/>
-      <circle cx="735" cy="545" r="36" fill="#FFFFFF"/>
-      <line x1="735" y1="509" x2="735" y2="581"/>
-      <line x1="699" y1="545" x2="771" y2="545"/>
-      ${daisy(195, 695, 36, true, 835)}
-      ${daisy(1005, 695, 36, true, 835)}
+    title: 'Two-Story Toadstool Cottage',
+    difficulty: 'storybook',
+    svg: wrapRichSvg(`
+      ${puffyCloud(185, 118, 0.85)}${puffyCloud(985, 116, 0.9)}
+      <!-- Garden hill & cobblestone stepping path -->
+      <path d="M14 606 Q360 556 600 606 T1186 582 L1186 826 L14 826 Z"/>
+      <ellipse cx="600" cy="708" rx="76" ry="22"/><ellipse cx="565" cy="756" rx="86" ry="24"/><ellipse cx="635" cy="802" rx="92" ry="22"/>
+      <!-- Curved chimney puffing heart smoke -->
+      <path d="M775 215 L775 112 Q775 88 806 88 L832 88 L832 238 Z"/>
+      <path d="M824 62 C808 42 826 24 842 42 C858 24 876 42 860 62 L842 78 Z"/>
+      <!-- Two-story tapered mushroom stem walls -->
+      <path d="M402 418 L798 418 C816 558 846 628 860 688 L340 688 C354 628 384 558 402 418 Z"/>
+      ${brickCourses(392, 608, 416, 80, 3, 6)}
+      <!-- Giant polka-dot mushroom cap roof with scalloped overhang -->
+      <path d="M222 436 C222 142 978 142 978 436 Q856 474 734 436 Q600 478 466 436 Q344 474 222 436 Z"/>
+      ${[[408,292,44],[588,218,54],[778,302,42],[338,378,30],[862,386,28],[625,356,34]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}
+      <!-- Upper round dormer window & arched wooden door -->
+      <circle cx="600" cy="496" r="46"/><circle cx="600" cy="496" r="34"/>
+      <line x1="600" y1="462" x2="600" y2="530"/><line x1="566" y1="496" x2="634" y2="496"/>
+      <path d="M526 688 L526 592 A74 74 0 0 1 674 592 L674 688 Z"/>
+      <line x1="576" y1="538" x2="576" y2="688"/><line x1="624" y1="538" x2="624" y2="688"/>
+      <circle cx="648" cy="634" r="9" fill="${INK}" stroke="none"/>
+      ${ornateLantern(476, 594, 520)}${ornateLantern(724, 594, 520)}
+      <!-- Cute garden mailbox left + wooden picket fence & ferns -->
+      <rect x="235" y="655" width="16" height="118"/><path d="M206 655 L206 620 A34 26 0 0 1 274 620 L274 655 Z"/>
+      ${fernCluster(112, 796, 175, false)}${fernCluster(1088, 796, 175, true)}
+      ${tulipFlower(942, 772, 130, 8)}${tulipFlower(152, 782, 124, -10)}
+      ${roseBloom(312, 725, 22)}${roseBloom(892, 718, 22)}
     `)
   },
   {
     id: 'treat-rainbow-balloon',
     category: 'princess-treats',
-    title: 'Striped Hot Air Balloon',
-    svg: wrapSvg(`
-      ${sun(155, 130, 52)}
-      ${cloud(215, 445, 1.05)}
-      ${cloud(985, 255, 1.0)}
-      ${cloud(940, 625, 1.15)}
-      ${star(865, 120, 26, 12)}
-      ${sparkle(345, 195, 24)}
-      <!-- Ropes & woven basket -->
-      <line x1="535" y1="540" x2="550" y2="635" stroke-width="6"/>
-      <line x1="665" y1="540" x2="650" y2="635" stroke-width="6"/>
-      <rect x="520" y="635" width="160" height="115" rx="18" fill="#FFFFFF"/>
-      <line x1="520" y1="678" x2="680" y2="678"/>
-      <line x1="520" y1="716" x2="680" y2="716"/>
-      <!-- Giant Balloon with bold fillable stripes -->
-      <path d="M600 85 C405 85 350 245 385 395 C410 495 495 545 530 555 L670 555 C705 545 790 495 815 395 C850 245 795 85 600 85 Z" fill="#FFFFFF"/>
-      <path d="M510 105 C425 225 435 425 545 555" fill="none"/>
-      <path d="M690 105 C775 225 765 425 655 555" fill="none"/>
-      <line x1="600" y1="85" x2="600" y2="555"/>
-      <!-- Horizontal decorative scallop band -->
-      <path d="M376 315 Q488 355 600 315 Q712 355 824 315" fill="none" stroke-width="7"/>
-      <path d="M378 365 Q488 405 600 365 Q712 405 822 365" fill="none" stroke-width="7"/>
-      ${star(600, 235, 32, 14)}
-      ${heart(215, 680, 26)}
+    title: 'Patchwork Sky Festival Balloon',
+    difficulty: 'detailed',
+    detailed: true,
+    svg: wrapRichSvg(`
+      ${puffyCloud(178, 225, 0.95)}${puffyCloud(1022, 198, 1.0)}
+      <!-- Fairytale hilltop village & winding river below -->
+      <path d="M14 662 Q300 598 600 662 T1186 635 L1186 826 L14 826 Z"/>
+      <rect x="132" y="658" width="76" height="58"/><polygon points="118,658 170,612 222,658"/>
+      <rect x="238" y="672" width="64" height="44"/><polygon points="228,672 270,636 312,672"/>
+      <rect x="928" y="646" width="84" height="64"/><polygon points="914,646 970,592 1026,646"/>
+      <path d="M14 756 Q340 715 620 772 T1186 742 L1186 812 Q840 782 540 822 Z"/>
+      <!-- Distant mini balloons -->
+      ${[[235,392,0.44],[968,365,0.48]].map(([x,y,s])=>`<g transform="translate(${x},${y}) scale(${s})"><path d="M0 -130 C-95 -130 -95 45 0 80 C95 45 95 -130 0 -130 Z"/><path d="M-44 -116 Q-56 0 0 80 M44 -116 Q56 0 0 80" fill="none"/><rect x="-28" y="102" width="56" height="40" rx="6"/><line x1="-18" y1="74" x2="-18" y2="102"/><line x1="18" y1="74" x2="18" y2="102"/></g>`).join('')}
+      <!-- Hero giant patchwork festival hot-air balloon! -->
+      <line x1="528" y1="498" x2="544" y2="578" stroke-width="5.5"/>
+      <line x1="672" y1="498" x2="656" y2="578" stroke-width="5.5"/>
+      <rect x="526" y="578" width="148" height="94" rx="14"/>
+      ${tileFloor(526, 578, 148, 94, 6, 3)}
+      <circle cx="600" cy="552" r="24"/><circle cx="600" cy="526" r="18"/>
+      <!-- Giant ornate balloon envelope divided into rich pattern panels -->
+      <path d="M600 46 C386 46 326 218 370 364 C402 464 492 496 528 504 L672 504 C708 496 798 464 830 364 C874 218 814 46 600 46 Z"/>
+      <path d="M500 62 C416 202 436 378 548 504" fill="none"/>
+      <path d="M700 62 C784 202 764 378 652 504" fill="none"/>
+      <line x1="600" y1="46" x2="600" y2="504"/>
+      ${patternStrip(364, 198, 472, 42, 'diamonds', 9)}
+      ${patternStrip(376, 240, 448, 38, 'scallops', 9)}
+      ${patternStrip(398, 314, 404, 38, 'chevrons', 8)}
+      ${patternStrip(434, 388, 332, 34, 'hearts', 7)}
+      ${mandalaRing(600, 134, 18, 42, 10, false)}
+      ${buntingArch(368, 286, 832, 286, 8, 48)}
     `)
   },
   {
     id: 'treat-teddy-balloons',
     category: 'princess-treats',
-    title: 'Teddy & Heart Balloons',
-    svg: wrapSvg(`
-      ${cloud(190, 130, 0.9)}
-      ${cloud(1020, 130, 0.9)}
-      ${hills(675, 665)}
-      <!-- 3 Floating Heart Balloons -->
-      <line x1="305" y1="265" x2="450" y2="520" stroke-width="5.5"/>
-      <line x1="415" y1="195" x2="450" y2="520" stroke-width="5.5"/>
-      <line x1="895" y1="245" x2="755" y2="520" stroke-width="5.5"/>
-      ${heart(285, 225, 68)}
-      ${heart(415, 145, 62)}
-      ${heart(915, 205, 72)}
-      <!-- Cute Teddy Bear -->
-      <!-- Feet -->
-      <ellipse cx="495" cy="720" rx="56" ry="42" fill="#FFFFFF"/>
-      <ellipse cx="705" cy="720" rx="56" ry="42" fill="#FFFFFF"/>
-      <!-- Body & belly patch -->
-      <ellipse cx="600" cy="595" rx="145" ry="138" fill="#FFFFFF"/>
-      <ellipse cx="600" cy="605" rx="92" ry="86" fill="#FFFFFF"/>
-      <!-- Arms -->
-      <ellipse cx="455" cy="545" rx="44" ry="88" transform="rotate(35 455 545)" fill="#FFFFFF"/>
-      <ellipse cx="745" cy="545" rx="44" ry="88" transform="rotate(-35 745 545)" fill="#FFFFFF"/>
-      <!-- Bow-tie -->
-      <polygon points="552,465 600,485 552,505" fill="#FFFFFF"/>
-      <polygon points="648,465 600,485 648,505" fill="#FFFFFF"/>
-      <circle cx="600" cy="485" r="14" fill="#FFFFFF"/>
-      <!-- Ears & round head -->
-      <circle cx="485" cy="265" r="50" fill="#FFFFFF"/>
-      <circle cx="485" cy="265" r="28" fill="#FFFFFF"/>
-      <circle cx="715" cy="265" r="50" fill="#FFFFFF"/>
-      <circle cx="715" cy="265" r="28" fill="#FFFFFF"/>
-      <ellipse cx="600" cy="365" rx="135" ry="118" fill="#FFFFFF"/>
-      <ellipse cx="600" cy="402" rx="52" ry="38" fill="#FFFFFF"/>
-      ${kawaiiEyes(600, 345, 48, 15)}
-      <ellipse cx="600" cy="388" rx="18" ry="12" fill="${INK}" stroke="none"/>
-      <path d="M578 412 Q600 432 622 412" fill="none" stroke-width="5.5"/>
+    title: 'Park Bench Patchwork Teddy',
+    difficulty: 'medium',
+    svg: wrapRichSvg(`
+      ${puffyCloud(215, 118, 0.85)}${puffyCloud(980, 114, 0.9)}
+      <!-- Park ground & vintage curved lamppost -->
+      <path d="M14 585 Q380 540 600 582 T1186 555 L1186 826 L14 826 Z"/>
+      <rect x="995" y="198" width="18" height="398"/>
+      <path d="M920 198 L1088 198 L1068 258 L940 258 Z"/>
+      <polygon points="908,198 1004,132 1100,198"/>
+      <!-- Bouquet of 5 patterned balloons held left -->
+      ${[[235,232,'heart'],[342,148,'star'],[436,216,'stripe'],[156,318,'dot'],[282,306,'stripe']].map(([x,y,t])=>`<line x1="${x}" y1="${y+66}" x2="496" y2="522" stroke-width="4.5"/><ellipse cx="${x}" cy="${y}" rx="54" ry="66"/>${t==='stripe'?`<path d="M${x-54} ${y} L${x+54} ${y}" stroke-width="6"/><path d="M${x-48} ${y-24} L${x+48} ${y-24}" stroke-width="4"/>`:t==='heart'?`<path d="M${x} ${y+18} C${x-26} ${y-4} ${x-20} ${y-28} ${x} ${y-10} C${x+20} ${y-28} ${x+26} ${y-4} ${x} ${y+18} Z"/>`:t==='star'?`<polygon points="${x},${y-26} ${x+8},${y-8} ${x+26},${y-6} ${x+12},${y+6} ${x+16},${y+24} ${x},${y+14} ${x-16},${y+24} ${x-12},${y+6} ${x-26},${y-6} ${x-8},${y-8}"/>`:`<circle cx="${x-14}" cy="${y-14}" r="9"/><circle cx="${x+16}" cy="${y+8}" r="11"/>`}`).join('')}
+      <!-- Slatted wooden park bench -->
+      <rect x="295" y="458" width="625" height="28" rx="6"/>
+      <rect x="295" y="502" width="625" height="28" rx="6"/>
+      <rect x="275" y="546" width="665" height="32" rx="8"/>
+      <rect x="330" y="578" width="22" height="156"/><rect x="862" y="578" width="22" height="156"/>
+      <!-- Stitched patchwork teddy bear wearing plaid bow-tie! -->
+      <g transform="translate(612,512)">
+        <ellipse cx="-82" cy="116" rx="48" ry="38"/><ellipse cx="82" cy="116" rx="48" ry="38"/>
+        <ellipse cx="0" cy="8" rx="126" ry="118"/><ellipse cx="0" cy="20" rx="76" ry="72"/>
+        <!-- Stitched patchwork seam line -->
+        <line x1="-22" y1="-44" x2="-22" y2="86" stroke-dasharray="10 8" stroke-width="3.5"/>
+        <ellipse cx="-116" cy="-14" rx="38" ry="74" transform="rotate(38 -116 -14)"/>
+        <ellipse cx="116" cy="-14" rx="38" ry="74" transform="rotate(-38 116 -14)"/>
+        <!-- Plaid bow-tie -->
+        <polygon points="-46,-96 0,-76 -46,-56"/><polygon points="46,-96 0,-76 46,-56"/>
+        <circle cx="0" cy="-76" r="13"/>
+        <!-- Ears & smiling stitched head -->
+        <circle cx="-98" cy="-254" r="44"/><circle cx="-98" cy="-254" r="24"/>
+        <circle cx="98" cy="-254" r="44"/><circle cx="98" cy="-254" r="24"/>
+        <ellipse cx="0" cy="-174" rx="116" ry="98"/>
+        <ellipse cx="0" cy="-140" rx="48" ry="34"/>
+        ${happyEyes(0, -186, 40, 12, false)}
+        <ellipse cx="0" cy="-152" rx="16" ry="11" fill="${INK}" stroke="none"/>
+        <path d="M-20 -130 Q0 -112 20 -130" fill="none" stroke-width="5"/>
+      </g>
+      ${tulipFlower(132, 796, 136, -8)}${tulipFlower(236, 804, 118, 6)}${sunflowerBloom(1088, 650, 48, 812)}
+      ${roseBloom(856, 768, 24)}
     `)
   },
   {
     id: 'treat-happy-tulip',
     category: 'princess-treats',
-    title: 'Happy Tulip Garden',
-    svg: wrapSvg(`
-      ${cloud(260, 175, 1.35)}
-      ${sun(1010, 140, 60)}
-      ${star(535, 130, 26, 12)}
-      ${sparkle(750, 195, 24)}
-      ${picketFence(465, -10, 17, 74)}
-      <!-- Rolling grassy garden hill (loving tribute to her colored tulip!) -->
-      <path d="M-20 555 Q360 495 660 555 T1220 520 L1220 860 L-20 860 Z" fill="#FFFFFF"/>
-      <!-- Giant Happy Tulip Centerpiece -->
-      <rect x="582" y="420" width="36" height="310" rx="16" fill="#FFFFFF"/>
-      <path d="M582 655 C455 645 405 530 435 455 C495 475 565 555 588 625 Z" fill="#FFFFFF"/>
-      <path d="M618 655 C745 645 795 530 765 455 C705 475 635 555 612 625 Z" fill="#FFFFFF"/>
-      <!-- Tulip Cup Petals -->
-      <path d="M475 275 C475 185 565 185 600 285 C635 185 725 185 725 275 C735 395 685 455 600 455 C515 455 465 395 475 275 Z" fill="#FFFFFF"/>
-      <path d="M535 230 Q600 115 665 230" fill="#FFFFFF"/>
-      <path d="M540 280 Q595 360 600 455" fill="none"/>
-      <path d="M660 280 Q605 360 600 455" fill="none"/>
-      <!-- Cute tulip smile -->
-      ${kawaiiEyes(600, 345, 32, 11)}
-      <path d="M578 378 Q600 398 622 378" fill="none" stroke-width="5.5"/>
-      <!-- Side little daisies -->
-      ${daisy(235, 650, 40, true, 835)}
-      ${daisy(965, 650, 40, true, 835)}
+    title: 'Windmill Tulip Garden',
+    difficulty: 'storybook',
+    svg: wrapRichSvg(`
+      ${puffyCloud(210, 118, 0.88)}${puffyCloud(945, 112, 0.82)}
+      <!-- Dutch windmill on horizon right with lattice sails -->
+      <g transform="translate(868,365)">
+        <polygon points="-86,185 -54,-65 54,-65 86,185"/>
+        <path d="M-58 -65 A58 58 0 0 1 58 -65 Z"/>
+        <rect x="-24" y="102" width="48" height="83"/>
+        ${[-45,45,135,225].map(a=>`<g transform="rotate(${a})"><rect x="-6" y="-212" width="12" height="212"/><rect x="6" y="-204" width="38" height="162"/>${[0,1,2,3,4].map(r=>`<line x1="6" y1="${-176+r*32}" x2="44" y2="${-176+r*32}" stroke-width="3.5"/>`).join('')}</g>`).join('')}
+        <circle cx="0" cy="0" r="18"/>
+      </g>
+      <!-- Rolling flower hills & winding cobblestone canal bridge -->
+      <path d="M14 522 Q340 468 620 522 T1186 492 L1186 826 L14 826 Z"/>
+      <path d="M14 662 Q380 618 720 662 T1186 645 L1186 732 Q760 720 420 752 T14 736 Z"/>
+      <!-- Arched stone canal bridge left-center -->
+      <path d="M196 668 Q342 548 488 668 L488 738 Q342 622 196 738 Z"/>
+      ${brickCourses(226, 616, 232, 46, 2, 5)}
+      <!-- Giant ruffled tulip centerpiece rows foreground -->
+      ${tulipFlower(118, 804, 195, -10)}
+      ${tulipFlower(252, 810, 165, 6)}
+      ${tulipFlower(575, 812, 238, -2)}
+      ${tulipFlower(712, 806, 178, 8)}
+      ${tulipFlower(1055, 804, 198, -8)}
+      ${sunflowerBloom(412, 448, 46, 600)}
+      <!-- Cute painted wooden clog planter foreground right -->
+      <g transform="translate(888,754)">
+        <path d="M-84 0 C-94 -48 -18 -56 26 -38 C76 -26 98 16 68 38 L-72 38 Z"/>
+        ${patternStrip(-52, -16, 98, 22, 'diamonds', 4)}
+        ${roseBloom(-16, -54, 22)}${roseBloom(28, -50, 18)}
+      </g>
     `)
   }
 ];
-
-function candle(cx, bottomY) {
-  return `<g>
-    <rect x="${cx - 16}" y="${bottomY}" width="32" height="105" rx="8" fill="#FFFFFF"/>
-    <path d="M${cx} ${bottomY - 12} C${cx - 24} ${bottomY - 35} ${cx - 8} ${bottomY - 76} ${cx} ${bottomY - 82} C${cx + 8} ${bottomY - 76} ${cx + 24} ${bottomY - 35} ${cx} ${bottomY - 12} Z" fill="#FFFFFF"/>
-  </g>`;
-}

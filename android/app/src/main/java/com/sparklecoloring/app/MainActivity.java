@@ -25,10 +25,18 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
+import java.io.BufferedInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.InetAddress;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.util.Iterator;
+import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import org.json.JSONObject;
@@ -37,10 +45,12 @@ public class MainActivity extends BridgeActivity {
 
     private static final String STATE_PENDING_PHOTO_PATH = "pending_photo_path";
     private static final int MAX_PHOTO_DIM = 1600;
+    private static final int MAX_HTTP_BYTES = 16 * 1024 * 1024;
 
     private ActivityResultLauncher<Uri> takePictureLauncher;
     private String pendingPhotoPath = null;
     private final ExecutorService cameraExecutor = Executors.newSingleThreadExecutor();
+    private final ExecutorService httpExecutor = Executors.newFixedThreadPool(2);
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -70,6 +80,7 @@ public class MainActivity extends BridgeActivity {
             WebView webView = this.bridge.getWebView();
             webView.addJavascriptInterface(new GalleryBridge(), "AndroidGallery");
             webView.addJavascriptInterface(new CameraBridge(), "AndroidCamera");
+            webView.addJavascriptInterface(new HttpBridge(), "AndroidHttp");
         }
 
         // Route Android back button/gesture through the app so Studio returns to Gallery cleanly
@@ -107,6 +118,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onDestroy() {
         cameraExecutor.shutdown();
+        httpExecutor.shutdown();
         super.onDestroy();
     }
 
@@ -341,6 +353,149 @@ public class MainActivity extends BridgeActivity {
             } catch (Exception e) {
                 return false;
             }
+        }
+    }
+
+    public class HttpBridge {
+        private boolean isAllowedHttpsUrl(String urlStr) {
+            if (urlStr == null || !urlStr.toLowerCase(Locale.US).startsWith("https://")) {
+                return false;
+            }
+            try {
+                URL url = new URL(urlStr);
+                String host = url.getHost();
+                if (host == null || host.isEmpty()) return false;
+                String lower = host.toLowerCase(Locale.US);
+                if (lower.equals("localhost") || lower.endsWith(".local")) return false;
+                if (lower.startsWith("127.") || lower.startsWith("10.") || lower.startsWith("192.168.")) return false;
+                if (lower.equals("::1") || lower.equals("0.0.0.0")) return false;
+                // Block 172.16.0.0 - 172.31.255.255 RFC1918 literals
+                String[] parts = lower.split("\\.");
+                if (parts.length == 4) {
+                    try {
+                        int a = Integer.parseInt(parts[0]);
+                        int b = Integer.parseInt(parts[1]);
+                        if (a == 172 && b >= 16 && b <= 31) return false;
+                        if (a == 169 && b == 254) return false;
+                    } catch (NumberFormatException ignored) {
+                    }
+                }
+                InetAddress addr = InetAddress.getByName(host);
+                if (addr.isLoopbackAddress() || addr.isSiteLocalAddress() || addr.isLinkLocalAddress() || addr.isAnyLocalAddress()) {
+                    return false;
+                }
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        private void deliver(final String reqId, final JSONObject payload) {
+            runOnUiThread(() -> {
+                if (bridge != null && bridge.getWebView() != null) {
+                    String js = "window.__onAndroidHttpResponse && window.__onAndroidHttpResponse("
+                            + JSONObject.quote(reqId) + "," + JSONObject.quote(payload.toString()) + ");";
+                    bridge.getWebView().evaluateJavascript(js, null);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void request(
+                final String reqId,
+                final String urlStr,
+                final String method,
+                final String headersJson,
+                final String bodyStr
+        ) {
+            httpExecutor.execute(() -> {
+                HttpURLConnection conn = null;
+                JSONObject res = new JSONObject();
+                try {
+                    String upperMethod = method == null ? "GET" : method.trim().toUpperCase(Locale.US);
+                    if (!upperMethod.equals("GET") && !upperMethod.equals("POST")) {
+                        res.put("ok", false);
+                        res.put("status", 0);
+                        res.put("error", "Unsupported HTTP method");
+                        deliver(reqId, res);
+                        return;
+                    }
+                    if (!isAllowedHttpsUrl(urlStr)) {
+                        res.put("ok", false);
+                        res.put("status", 0);
+                        res.put("error", "Blocked URL — only public https:// endpoints are allowed");
+                        deliver(reqId, res);
+                        return;
+                    }
+
+                    URL url = new URL(urlStr);
+                    conn = (HttpURLConnection) url.openConnection();
+                    conn.setRequestMethod(upperMethod);
+                    conn.setConnectTimeout(20000);
+                    conn.setReadTimeout(90000);
+                    conn.setInstanceFollowRedirects(true);
+                    conn.setUseCaches(false);
+
+                    if (headersJson != null && !headersJson.isEmpty()) {
+                        JSONObject hdrs = new JSONObject(headersJson);
+                        Iterator<String> keys = hdrs.keys();
+                        while (keys.hasNext()) {
+                            String k = keys.next();
+                            String v = hdrs.optString(k, "");
+                            if (!k.isEmpty() && !v.isEmpty()) {
+                                conn.setRequestProperty(k, v);
+                            }
+                        }
+                    }
+
+                    if (upperMethod.equals("POST") && bodyStr != null && !bodyStr.isEmpty()) {
+                        byte[] postBytes = bodyStr.getBytes(StandardCharsets.UTF_8);
+                        conn.setDoOutput(true);
+                        conn.setFixedLengthStreamingMode(postBytes.length);
+                        try (OutputStream os = conn.getOutputStream()) {
+                            os.write(postBytes);
+                            os.flush();
+                        }
+                    }
+
+                    int status = conn.getResponseCode();
+                    String contentType = conn.getContentType() != null ? conn.getContentType() : "";
+                    InputStream rawStream = status >= 400 ? conn.getErrorStream() : conn.getInputStream();
+                    ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                    if (rawStream != null) {
+                        try (BufferedInputStream bis = new BufferedInputStream(rawStream)) {
+                            byte[] buf = new byte[8192];
+                            int total = 0;
+                            int read;
+                            while ((read = bis.read(buf)) != -1) {
+                                total += read;
+                                if (total > MAX_HTTP_BYTES) {
+                                    throw new Exception("Response exceeded 16 MB limit");
+                                }
+                                baos.write(buf, 0, read);
+                            }
+                        }
+                    }
+
+                    res.put("ok", status >= 200 && status < 300);
+                    res.put("status", status);
+                    res.put("contentType", contentType);
+                    res.put("bodyBase64", Base64.encodeToString(baos.toByteArray(), Base64.NO_WRAP));
+                    deliver(reqId, res);
+                } catch (Exception e) {
+                    try {
+                        res.put("ok", false);
+                        res.put("status", 0);
+                        res.put("error", e.getMessage() != null ? e.getMessage() : "Network error");
+                    } catch (Exception ignored) {
+                    }
+                    deliver(reqId, res);
+                } finally {
+                    if (conn != null) {
+                        conn.disconnect();
+                    }
+                }
+            });
         }
     }
 }

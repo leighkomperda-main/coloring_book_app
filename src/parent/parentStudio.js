@@ -14,12 +14,33 @@ import {
   HERO_CHIPS,
   BACKDROP_CHIPS,
   EXTRA_CHIPS,
-  IDEA_PRESETS,
   parseIdeaPrompt,
   generateIdeaSvg
 } from './ideaGenerator.js';
+import {
+  AI_PROVIDERS,
+  GEMINI_MODELS,
+  loadAiSettings,
+  saveAiSettings,
+  clearAiKeys,
+  isAiConfigured,
+  generateAiColoringPage,
+  cleanAiRasterToColoringPage
+} from './aiGenerator.js';
 import { saveCustomPage, getAllCustomPages, deleteCustomPage } from '../storage/artStorage.js';
 import { sound } from '../audio/soundEngine.js';
+
+const AI_PRESETS = [
+  { label: 'Dragon Baking Cupcakes', prompt: 'a baby dragon wearing a chef hat baking cupcakes in a cozy castle kitchen', category: 'princess-treats' },
+  { label: 'Corgi Astronaut on Saturn', prompt: 'a happy corgi astronaut riding a scooter on Saturn rings surrounded by friendly planets and stars', category: 'animals' },
+  { label: 'Mermaid Kitty Submarine', prompt: 'a mermaid kitty piloting a bubble submarine past glowing coral castles and seahorses', category: 'dollhouse' },
+  { label: 'Fairy Treehouse Tea Party', prompt: 'two tiny fairies having a teapot tea party on a mossy oak treehouse balcony with fireflies', category: 'princess-treats' },
+  { label: 'Ballerina Unicorn on Ice', prompt: 'a ballerina unicorn wearing a tutu ice skating on a frozen forest pond under twinkling lanterns', category: 'unicorns' },
+  { label: 'Pirate Dino Island', prompt: 'a friendly baby dinosaur pirate captain finding a treasure chest on a tropical waterfall island', category: 'animals' },
+  { label: 'Cozy Owl Library', prompt: 'a wise little owl wearing glasses reading a giant storybook in a spiral-staircase tree library', category: 'animals' },
+  { label: 'Butterfly Candy Castle', prompt: 'giant patterned butterflies flying around a lollipop and gingerbread candy castle with a frosting moat', category: 'ocean' }
+];
+AI_PRESETS[7].category = 'princess-treats';
 
 const CATEGORY_LABELS = {
   custom: 'My Pages',
@@ -89,29 +110,68 @@ export class ParentStudio {
     this.convertedDataUrl = null;
     this.convertDebounce = null;
 
-    // Tab 2: Magic Ideas elements & state
+    // Tab 2: Magic Ideas (AI Freeform + Offline Mix-and-Match) elements & state
     this.ideaPrompt = document.getElementById('idea-prompt');
     this.ideaDrawBtn = document.getElementById('btn-idea-draw');
     this.ideaRemixBtn = document.getElementById('btn-idea-remix');
+    this.aiSetupToggle = document.getElementById('btn-ai-setup-toggle');
+    this.aiStatusBadge = document.getElementById('ai-status-badge');
+    this.ideaAiStatus = document.getElementById('idea-ai-status');
+    this.aiSetupDrawer = document.getElementById('ai-setup-drawer');
+    this.aiProviderChips = document.getElementById('ai-provider-chips');
+    this.aiProviderTip = document.getElementById('ai-provider-tip');
+    this.aiCfAccount = document.getElementById('ai-cf-account');
+    this.aiCfToken = document.getElementById('ai-cf-token');
+    this.aiGeminiKey = document.getElementById('ai-gemini-key');
+    this.aiGeminiModel = document.getElementById('ai-gemini-model');
+    this.aiPollKey = document.getElementById('ai-poll-key');
+    this.aiPollModel = document.getElementById('ai-poll-model');
+    this.aiOpenAiUrl = document.getElementById('ai-openai-url');
+    this.aiOpenAiKey = document.getElementById('ai-openai-key');
+    this.aiOpenAiModel = document.getElementById('ai-openai-model');
+    this.aiSaveBtn = document.getElementById('btn-ai-save');
+    this.aiClearBtn = document.getElementById('btn-ai-clear');
+
     this.ideaPresetsWrap = document.getElementById('idea-presets');
     this.ideaHeroWrap = document.getElementById('idea-hero-chips');
     this.ideaBackdropWrap = document.getElementById('idea-backdrop-chips');
     this.ideaExtraWrap = document.getElementById('idea-extra-chips');
+    this.ideaOfflineBuildBtn = document.getElementById('btn-idea-offline-build');
     this.ideaSimpleBtn = document.getElementById('idea-detail-simple');
+    this.ideaStorybookBtn = document.getElementById('idea-detail-storybook');
     this.ideaDetailedBtn = document.getElementById('idea-detail-detailed');
     this.ideaTitle = document.getElementById('idea-title');
     this.ideaCategory = document.getElementById('idea-category');
     this.ideaPreviewImg = document.getElementById('idea-preview-img');
+    this.ideaLoadingOverlay = document.getElementById('idea-loading-overlay');
+    this.ideaLoadingText = document.getElementById('idea-loading-text');
+    this.ideaCancelBtn = document.getElementById('btn-idea-cancel');
+    this.ideaCleanupBar = document.getElementById('idea-cleanup-bar');
+    this.ideaCleanBwBtn = document.getElementById('idea-clean-bw');
+    this.ideaCleanColorBtn = document.getElementById('idea-clean-color');
+    this.ideaCleanDarkness = document.getElementById('idea-clean-darkness');
+    this.ideaCleanVal = document.getElementById('idea-clean-val');
+    this.ideaCleanThicken = document.getElementById('idea-clean-thicken');
+    this.ideaPeekRawBtn = document.getElementById('idea-peek-raw');
     this.saveIdeaBtn = document.getElementById('btn-save-idea');
+
+    this.aiSettings = loadAiSettings();
+    this.aiDraftProvider = this.aiSettings.provider;
+    this.aiAbort = null;
+    this.ideaCleanDebounce = null;
 
     this.ideaState = {
       hero: 'princess',
       companion: 'unicorn',
       backdrop: 'castle',
       extras: ['rainbow', 'butterflies'],
-      detail: 'detailed',
+      detail: 'storybook',
       seed: 1,
-      svg: ''
+      svg: '',
+      rawAiDataUrl: null,
+      cleanedDataUrl: null,
+      cleanMode: 'bw-page',
+      peekRaw: false
     };
 
     // Tab 3: Sketchpad elements
@@ -128,6 +188,7 @@ export class ParentStudio {
     this.customList = document.getElementById('custom-pages-list');
 
     this._resetSketchpad();
+    this._renderAiSetupControls();
     this._renderIdeaControls();
     this._refreshIdeaPreview(true);
     this._bindEvents();
@@ -445,8 +506,89 @@ export class ParentStudio {
       this.studioModal.classList.add('hidden');
     });
 
-    // ---------- Tab 2: Magic Ideas ----------
+    // ---------- Tab 2: Magic Ideas (AI Freeform + Offline Mix-and-Match) ----------
     this.ideaDrawBtn.addEventListener('click', () => {
+      this._handleIdeaGenerate(false);
+    });
+    this.ideaPrompt.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        this._handleIdeaGenerate(false);
+      }
+    });
+    this.ideaRemixBtn.addEventListener('click', () => {
+      this._handleIdeaGenerate(true);
+    });
+    this.ideaCancelBtn.addEventListener('click', () => {
+      if (this.aiAbort) {
+        this.aiAbort.abort();
+        this.aiAbort = null;
+      }
+      this._setIdeaLoading(false);
+      this._setAiStatus('Canceled.', 'info');
+    });
+
+    this.aiSetupToggle.addEventListener('click', () => {
+      const opening = this.aiSetupDrawer.classList.contains('hidden');
+      this.aiSetupDrawer.classList.toggle('hidden', !opening);
+      this.aiSetupToggle.setAttribute('aria-expanded', String(opening));
+      if (opening) {
+        this.aiDraftProvider = this.aiSettings.provider;
+        this._syncAiSetupForm();
+      }
+    });
+
+    this.aiSaveBtn.addEventListener('click', () => {
+      this.aiSettings = saveAiSettings({
+        provider: this.aiDraftProvider,
+        cloudflareAccountId: this.aiCfAccount.value.trim(),
+        cloudflareToken: this.aiCfToken.value.trim(),
+        geminiApiKey: this.aiGeminiKey.value.trim(),
+        geminiModel: this.aiGeminiModel.value,
+        pollinationsApiKey: this.aiPollKey.value.trim(),
+        pollinationsModel: this.aiPollModel.value.trim() || 'flux',
+        openaiBaseUrl: this.aiOpenAiUrl.value.trim() || 'https://api.openai.com/v1',
+        openaiApiKey: this.aiOpenAiKey.value.trim(),
+        openaiModel: this.aiOpenAiModel.value.trim() || 'gpt-image-2.5'
+      });
+      this._updateAiBadge();
+      this.aiSetupDrawer.classList.add('hidden');
+      this.aiSetupToggle.setAttribute('aria-expanded', 'false');
+      sound.playToggle(true);
+      const prov = AI_PROVIDERS.find((p) => p.id === this.aiSettings.provider);
+      if (this.aiSettings.provider === 'offline') {
+        this._setAiStatus('Offline Mix-and-Match mode selected — no Wi-Fi needed!', 'success');
+      } else if (isAiConfigured(this.aiSettings)) {
+        this._setAiStatus(`${prov?.shortLabel || 'AI'} saved! Type any idea and tap Create with AI.`, 'success');
+      } else {
+        this._setAiStatus(`Saved ${prov?.shortLabel || 'AI'}, but an API key is still needed.`, 'error');
+      }
+    });
+
+    this.aiClearBtn.addEventListener('click', () => {
+      this.aiSettings = clearAiKeys();
+      this._syncAiSetupForm();
+      this._updateAiBadge();
+      sound.playClear();
+      this._setAiStatus('Saved API keys cleared from this device.', 'info');
+    });
+
+    const complexityBtns = [
+      [this.ideaSimpleBtn, 'simple'],
+      [this.ideaStorybookBtn, 'storybook'],
+      [this.ideaDetailedBtn, 'detailed']
+    ];
+    complexityBtns.forEach(([btn, mode]) => {
+      btn.addEventListener('click', () => {
+        this.ideaState.detail = mode;
+        complexityBtns.forEach(([b, m]) => b.classList.toggle('active', m === mode));
+        if (!this.ideaState.rawAiDataUrl) {
+          this._refreshIdeaPreview(false);
+        }
+      });
+    });
+
+    this.ideaOfflineBuildBtn.addEventListener('click', () => {
       const text = this.ideaPrompt.value.trim();
       if (text) {
         const parsed = parseIdeaPrompt(text);
@@ -458,33 +600,57 @@ export class ParentStudio {
       }
       this.ideaState.seed += 1;
       sound.playSparkleSelect();
+      this._clearAiRasterState();
       this._refreshIdeaPreview(true);
+      this._setAiStatus('Drew an offline mix-and-match scene!', 'success');
     });
-    this.ideaPrompt.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') this.ideaDrawBtn.click();
+
+    // Live AI raster cleanup controls (re-cleans cached rawAiDataUrl locally)
+    this.ideaCleanBwBtn.addEventListener('click', () => {
+      this.ideaState.cleanMode = 'bw-page';
+      this.ideaState.peekRaw = false;
+      this.ideaCleanBwBtn.classList.add('active');
+      this.ideaCleanColorBtn.classList.remove('active');
+      this.ideaPeekRawBtn.classList.remove('active');
+      this._recleanAiRaster();
     });
-    this.ideaRemixBtn.addEventListener('click', () => {
-      this.ideaState.seed += 1;
-      sound.playColorChime(this.ideaState.seed);
-      this._refreshIdeaPreview(false);
+    this.ideaCleanColorBtn.addEventListener('click', () => {
+      this.ideaState.cleanMode = 'color-photo';
+      this.ideaState.peekRaw = false;
+      this.ideaCleanColorBtn.classList.add('active');
+      this.ideaCleanBwBtn.classList.remove('active');
+      this.ideaPeekRawBtn.classList.remove('active');
+      this._recleanAiRaster();
     });
-    this.ideaSimpleBtn.addEventListener('click', () => {
-      this.ideaState.detail = 'simple';
-      this.ideaSimpleBtn.classList.add('active');
-      this.ideaDetailedBtn.classList.remove('active');
-      this._refreshIdeaPreview(false);
+    this.ideaCleanDarkness.addEventListener('input', () => {
+      this.ideaCleanVal.textContent = this.ideaCleanDarkness.value;
+      clearTimeout(this.ideaCleanDebounce);
+      this.ideaCleanDebounce = setTimeout(() => {
+        if (!this.ideaState.peekRaw) this._recleanAiRaster();
+      }, 100);
     });
-    this.ideaDetailedBtn.addEventListener('click', () => {
-      this.ideaState.detail = 'detailed';
-      this.ideaDetailedBtn.classList.add('active');
-      this.ideaSimpleBtn.classList.remove('active');
-      this._refreshIdeaPreview(false);
+    this.ideaCleanThicken.addEventListener('change', () => {
+      if (!this.ideaState.peekRaw) this._recleanAiRaster();
     });
+    this.ideaPeekRawBtn.addEventListener('click', () => {
+      if (!this.ideaState.rawAiDataUrl) return;
+      this.ideaState.peekRaw = !this.ideaState.peekRaw;
+      this.ideaPeekRawBtn.classList.toggle('active', this.ideaState.peekRaw);
+      this.ideaPreviewImg.src = this.ideaState.peekRaw
+        ? this.ideaState.rawAiDataUrl
+        : (this.ideaState.cleanedDataUrl || this.ideaState.rawAiDataUrl);
+    });
+
     this.saveIdeaBtn.addEventListener('click', async () => {
-      if (!this.ideaState.svg) return;
-      const dataUrl = await this._svgToPngDataUrl(this.ideaState.svg);
+      let dataUrl = null;
+      if (this.ideaState.cleanedDataUrl) {
+        dataUrl = this.ideaState.cleanedDataUrl;
+      } else if (this.ideaState.svg) {
+        dataUrl = await this._svgToPngDataUrl(this.ideaState.svg);
+      }
+      if (!dataUrl) return;
       await saveCustomPage(
-        this.ideaTitle.value || 'Magic Idea Page',
+        this.ideaTitle.value.trim() || 'Magic Idea Page',
         dataUrl,
         this.ideaCategory.value || 'custom'
       );
@@ -636,26 +802,289 @@ export class ParentStudio {
     this.convertedDataUrl = out.toDataURL('image/png');
   }
 
-  // ---------- Magic Idea Maker Helpers ----------
+  // ---------- Magic Idea Maker (AI Freeform + Offline Fallback) Helpers ----------
+  _renderAiSetupControls() {
+    this.aiProviderChips.innerHTML = '';
+    for (const p of AI_PROVIDERS) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'mode-chip';
+      btn.dataset.provider = p.id;
+      btn.textContent = p.label;
+      btn.addEventListener('click', () => {
+        this.aiDraftProvider = p.id;
+        this._syncAiProviderVisibility();
+      });
+      this.aiProviderChips.appendChild(btn);
+    }
+
+    this.aiGeminiModel.innerHTML = '';
+    for (const m of GEMINI_MODELS) {
+      const opt = document.createElement('option');
+      opt.value = m.id;
+      opt.textContent = m.label;
+      this.aiGeminiModel.appendChild(opt);
+    }
+
+    this._syncAiSetupForm();
+    this._updateAiBadge();
+  }
+
+  _syncAiSetupForm() {
+    this.aiCfAccount.value = this.aiSettings.cloudflareAccountId || '';
+    this.aiCfToken.value = this.aiSettings.cloudflareToken || '';
+    this.aiGeminiKey.value = this.aiSettings.geminiApiKey || '';
+    this.aiGeminiModel.value = this.aiSettings.geminiModel || 'gemini-3.1-flash-image';
+    this.aiPollKey.value = this.aiSettings.pollinationsApiKey || '';
+    this.aiPollModel.value = this.aiSettings.pollinationsModel || 'flux';
+    this.aiOpenAiUrl.value = this.aiSettings.openaiBaseUrl || 'https://api.openai.com/v1';
+    this.aiOpenAiKey.value = this.aiSettings.openaiApiKey || '';
+    this.aiOpenAiModel.value = this.aiSettings.openaiModel || 'gpt-image-2.5';
+    this.aiDraftProvider = this.aiSettings.provider || 'cloudflare';
+    this._syncAiProviderVisibility();
+  }
+
+  _syncAiProviderVisibility() {
+    const pid = this.aiDraftProvider;
+    this.aiProviderChips.querySelectorAll('.mode-chip').forEach((el) => {
+      el.classList.toggle('active', el.dataset.provider === pid);
+    });
+    ['cloudflare', 'gemini', 'pollinations', 'openai'].forEach((id) => {
+      const block = document.getElementById(`ai-fields-${id}`);
+      if (block) block.classList.toggle('hidden', id !== pid);
+    });
+    const prov = AI_PROVIDERS.find((p) => p.id === pid);
+    this.aiProviderTip.textContent = prov?.tip || '';
+  }
+
+  _updateAiBadge() {
+    const badge = this.aiStatusBadge;
+    if (this.aiSettings.provider === 'offline') {
+      badge.textContent = 'Offline Mode';
+      badge.className = 'ai-status-badge offline';
+      this.ideaDrawBtn.textContent = '✨ Draw Offline';
+      return;
+    }
+    if (isAiConfigured(this.aiSettings)) {
+      const prov = AI_PROVIDERS.find((p) => p.id === this.aiSettings.provider);
+      badge.textContent = `${prov?.shortLabel || 'AI'} Ready`;
+      badge.className = 'ai-status-badge ready';
+      this.ideaDrawBtn.textContent = '✨ Create with AI';
+    } else {
+      badge.textContent = 'Setup Free AI';
+      badge.className = 'ai-status-badge needs';
+      this.ideaDrawBtn.textContent = '✨ Create with AI';
+    }
+  }
+
+  _setAiStatus(message, kind = 'info', actions = []) {
+    if (!message) {
+      this.ideaAiStatus.classList.add('hidden');
+      this.ideaAiStatus.innerHTML = '';
+      return;
+    }
+    this.ideaAiStatus.className = `idea-ai-status ${kind}`;
+    this.ideaAiStatus.innerHTML = '';
+    const text = document.createElement('span');
+    text.textContent = message;
+    this.ideaAiStatus.appendChild(text);
+    for (const act of actions) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'mode-chip';
+      btn.textContent = act.label;
+      btn.addEventListener('click', act.onClick);
+      this.ideaAiStatus.appendChild(btn);
+    }
+  }
+
+  _setIdeaLoading(loading, label = 'Creating your custom coloring page...') {
+    this.ideaLoadingText.textContent = label;
+    this.ideaLoadingOverlay.classList.toggle('hidden', !loading);
+    this.ideaDrawBtn.disabled = loading;
+    this.ideaRemixBtn.disabled = loading;
+    this.saveIdeaBtn.disabled = loading;
+  }
+
+  _clearAiRasterState() {
+    this.ideaState.rawAiDataUrl = null;
+    this.ideaState.cleanedDataUrl = null;
+    this.ideaState.peekRaw = false;
+    this.ideaPeekRawBtn.classList.remove('active');
+    this.ideaCleanupBar.classList.add('hidden');
+  }
+
+  async _recleanAiRaster() {
+    if (!this.ideaState.rawAiDataUrl) return;
+    try {
+      const cleaned = await cleanAiRasterToColoringPage(this.ideaState.rawAiDataUrl, {
+        mode: this.ideaState.cleanMode,
+        darkness: Number(this.ideaCleanDarkness.value) || 58,
+        thicken: this.ideaCleanThicken.checked
+      });
+      this.ideaState.cleanedDataUrl = cleaned;
+      if (!this.ideaState.peekRaw) {
+        this.ideaPreviewImg.src = cleaned;
+      }
+    } catch {
+      // keep existing preview
+    }
+  }
+
+  _titleFromPrompt(prompt) {
+    const cleaned = String(prompt || '')
+      .replace(/^(a|an|the|draw|make)\s+/i, '')
+      .replace(/[^\w\s&'-]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!cleaned) return 'Magic Idea Page';
+    const titled = cleaned
+      .split(' ')
+      .slice(0, 5)
+      .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+      .join(' ');
+    return titled.slice(0, 36);
+  }
+
+  _runOfflineFallback(updateTitle = true) {
+    const text = this.ideaPrompt.value.trim();
+    if (text) {
+      const parsed = parseIdeaPrompt(text);
+      this.ideaState.hero = parsed.hero;
+      this.ideaState.companion = parsed.companion;
+      this.ideaState.backdrop = parsed.backdrop;
+      this.ideaState.extras = parsed.extras;
+      this._syncIdeaChipSelection();
+    }
+    this.ideaState.seed += 1;
+    this._clearAiRasterState();
+    this._refreshIdeaPreview(updateTitle);
+    sound.playSparkleSelect();
+  }
+
+  async _handleIdeaGenerate(isRemix = false) {
+    const promptText = this.ideaPrompt.value.trim();
+    if (this.aiSettings.provider === 'offline') {
+      this._runOfflineFallback(!isRemix);
+      this._setAiStatus('Drew an offline mix-and-match scene!', 'success');
+      return;
+    }
+
+    if (!isAiConfigured(this.aiSettings)) {
+      this.aiSetupDrawer.classList.remove('hidden');
+      this.aiSetupToggle.setAttribute('aria-expanded', 'true');
+      this._syncAiSetupForm();
+      this._setAiStatus(
+        'Paste a free Cloudflare Workers AI or Gemini key in AI Setup to draw any prompt!',
+        'info',
+        [{
+          label: 'Draw Offline Instead',
+          onClick: () => {
+            this._runOfflineFallback(true);
+            this._setAiStatus('Drew an offline mix-and-match scene while AI is not set up.', 'info');
+          }
+        }]
+      );
+      return;
+    }
+
+    if (!promptText) {
+      this._setAiStatus('Type what you want to draw first, or tap a yellow inspiration chip!', 'info');
+      this.ideaPrompt.focus();
+      return;
+    }
+
+    if (this.aiAbort) this.aiAbort.abort();
+    const controller = new AbortController();
+    this.aiAbort = controller;
+    this.ideaState.seed = Math.floor(Math.random() * 999999) + 1;
+
+    this._setAiStatus('');
+    this._setIdeaLoading(true, isRemix ? 'Trying a fresh AI variation...' : 'Creating your custom coloring page...');
+    try {
+      const result = await generateAiColoringPage({
+        prompt: promptText,
+        complexity: this.ideaState.detail,
+        seed: this.ideaState.seed,
+        settings: this.aiSettings,
+        signal: controller.signal
+      });
+      if (this.aiAbort !== controller) return;
+
+      if (result.type === 'raster') {
+        this.ideaState.rawAiDataUrl = result.rawDataUrl;
+        this.ideaState.svg = '';
+        this.ideaState.peekRaw = false;
+        this.ideaPeekRawBtn.classList.remove('active');
+        this.ideaCleanupBar.classList.remove('hidden');
+        this.ideaLoadingText.textContent = 'Cleaning lines for Paint Bucket...';
+        await this._recleanAiRaster();
+        this.ideaTitle.value = this._titleFromPrompt(promptText);
+        sound.playSparkleSelect();
+        this._setAiStatus(`Created with ${result.providerLabel}! Ready to color.`, 'success');
+      } else if (result.type === 'svg') {
+        this._clearAiRasterState();
+        this.ideaState.svg = result.svg;
+        this.ideaPreviewImg.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(result.svg)}`;
+        this.ideaTitle.value = this._titleFromPrompt(promptText);
+        sound.playSparkleSelect();
+        this._setAiStatus(`Created with ${result.providerLabel}!`, 'success');
+      }
+    } catch (err) {
+      if (err?.name === 'AbortError') return;
+      const actions = [];
+      if (err?.suggestFreeSvg) {
+        actions.push({
+          label: 'Switch to Free Gemini AI-SVG & Retry',
+          onClick: () => {
+            this.aiSettings = saveAiSettings({ provider: 'gemini', geminiModel: 'gemini-3.8-flash' });
+            this._syncAiSetupForm();
+            this._updateAiBadge();
+            this._handleIdeaGenerate(false);
+          }
+        });
+      }
+      actions.push({
+        label: 'Draw Offline Instead',
+        onClick: () => {
+          this._runOfflineFallback(true);
+          this._setAiStatus('Drew an offline mix-and-match fallback scene.', 'info');
+        }
+      });
+      this._setAiStatus(err?.message || 'Could not generate image. Check Wi-Fi and key settings.', 'error', actions);
+    } finally {
+      if (this.aiAbort === controller) {
+        this.aiAbort = null;
+        this._setIdeaLoading(false);
+      }
+    }
+  }
+
   _renderIdeaControls() {
     this.ideaPresetsWrap.innerHTML = '';
-    for (const preset of IDEA_PRESETS) {
+    for (const preset of AI_PRESETS) {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'preset-chip';
       btn.textContent = preset.label;
       btn.addEventListener('click', () => {
         this.ideaPrompt.value = preset.prompt;
-        const parsed = parseIdeaPrompt(preset.prompt);
-        this.ideaState.hero = parsed.hero;
-        this.ideaState.companion = parsed.companion;
-        this.ideaState.backdrop = parsed.backdrop;
-        this.ideaState.extras = parsed.extras;
-        this.ideaState.seed += 1;
         this.ideaCategory.value = preset.category || 'custom';
-        this._syncIdeaChipSelection();
+        this.ideaTitle.value = preset.label;
         sound.playSparkleSelect();
-        this._refreshIdeaPreview(true);
+        if (this.aiSettings.provider !== 'offline' && isAiConfigured(this.aiSettings)) {
+          this._handleIdeaGenerate(false);
+        } else {
+          const parsed = parseIdeaPrompt(preset.prompt);
+          this.ideaState.hero = parsed.hero;
+          this.ideaState.companion = parsed.companion;
+          this.ideaState.backdrop = parsed.backdrop;
+          this.ideaState.extras = parsed.extras;
+          this.ideaState.seed += 1;
+          this._syncIdeaChipSelection();
+          this._clearAiRasterState();
+          this._refreshIdeaPreview(false);
+        }
       });
       this.ideaPresetsWrap.appendChild(btn);
     }
@@ -671,6 +1100,7 @@ export class ParentStudio {
         this.ideaState.hero = h.id;
         this.ideaState.companion = null;
         this._syncIdeaChipSelection();
+        this._clearAiRasterState();
         sound.playColorChime(1);
         this._refreshIdeaPreview(true);
       });
@@ -687,6 +1117,7 @@ export class ParentStudio {
       btn.addEventListener('click', () => {
         this.ideaState.backdrop = b.id;
         this._syncIdeaChipSelection();
+        this._clearAiRasterState();
         sound.playColorChime(3);
         this._refreshIdeaPreview(true);
       });
@@ -706,6 +1137,7 @@ export class ParentStudio {
         else list.add(ex.id);
         this.ideaState.extras = Array.from(list);
         this._syncIdeaChipSelection();
+        this._clearAiRasterState();
         sound.playColorChime(5);
         this._refreshIdeaPreview(false);
       });
@@ -733,7 +1165,7 @@ export class ParentStudio {
       companion: this.ideaState.companion,
       backdrop: this.ideaState.backdrop,
       extras: this.ideaState.extras,
-      detail: this.ideaState.detail,
+      detail: this.ideaState.detail === 'simple' ? 'simple' : 'detailed',
       seed: this.ideaState.seed
     });
     this.ideaState.svg = res.svg;

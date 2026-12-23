@@ -290,37 +290,119 @@
           </div>
         </div>
 
-        <!-- Tab 2: Magic Ideas (Offline Auto-Draw) -->
+        <!-- Tab 2: Magic Ideas (AI Freeform + Offline Mix-and-Match) -->
         <div id="tab-ideas" class="studio-tab-panel">
           <div class="ideas-layout">
             <div class="ideas-controls">
-              <div class="idea-prompt-row">
-                <input id="idea-prompt" type="text" maxlength="120" placeholder="e.g. a princess and a unicorn at a rainbow castle with butterflies" />
-                <button id="btn-idea-draw" class="pill-btn pill-blue" type="button">✨ Draw It!</button>
-                <button id="btn-idea-remix" class="pill-btn pill-purple" type="button">🎲 Remix</button>
+              <div class="idea-prompt-col">
+                <textarea id="idea-prompt" class="idea-prompt-box" rows="2" maxlength="300" placeholder="Type literally anything! e.g. a baby dragon baking cupcakes in a cozy castle kitchen..."></textarea>
+                <div class="idea-action-row">
+                  <button id="btn-idea-draw" class="pill-btn pill-blue" type="button">✨ Create with AI</button>
+                  <button id="btn-idea-remix" class="pill-btn pill-purple" type="button">🎲 Try Another</button>
+                  <button id="btn-ai-setup-toggle" class="mode-chip ai-setup-toggle" type="button" aria-expanded="false">
+                    ⚙️ AI Setup <span id="ai-status-badge" class="ai-status-badge needs">Setup Free AI</span>
+                  </button>
+                </div>
               </div>
 
-              <div class="preset-row" id="idea-presets" aria-label="Quick inspiration ideas"></div>
-
-              <div class="idea-chip-group">
-                <span class="chip-group-label">Hero</span>
-                <div id="idea-hero-chips" class="chip-scroll"></div>
+              <div class="mode-toggle-row" role="group" aria-label="Drawing complexity">
+                <button id="idea-detail-simple" class="mode-chip" type="button">Simple Bold</button>
+                <button id="idea-detail-storybook" class="mode-chip active" type="button">Storybook</button>
+                <button id="idea-detail-detailed" class="mode-chip" type="button">Intricate</button>
               </div>
 
-              <div class="idea-chip-group">
-                <span class="chip-group-label">Setting</span>
-                <div id="idea-backdrop-chips" class="chip-scroll"></div>
+              <div id="idea-ai-status" class="idea-ai-status hidden" role="status" aria-live="polite"></div>
+
+              <!-- Collapsible AI Setup Drawer -->
+              <div id="ai-setup-drawer" class="ai-setup-drawer hidden">
+                <div class="ai-provider-row" id="ai-provider-chips" role="group" aria-label="AI provider"></div>
+                <p id="ai-provider-tip" class="ai-provider-tip"></p>
+
+                <div id="ai-fields-cloudflare" class="ai-provider-fields">
+                  <div class="field-pair">
+                    <label class="text-row">
+                      <span>Account ID</span>
+                      <input id="ai-cf-account" type="text" autocomplete="off" placeholder="e.g. a1b2c3d4..." />
+                    </label>
+                    <label class="text-row">
+                      <span>Workers AI Token</span>
+                      <input id="ai-cf-token" type="password" autocomplete="off" placeholder="Paste API token" />
+                    </label>
+                  </div>
+                </div>
+
+                <div id="ai-fields-gemini" class="ai-provider-fields hidden">
+                  <div class="field-pair">
+                    <label class="text-row">
+                      <span>Gemini API Key</span>
+                      <input id="ai-gemini-key" type="password" autocomplete="off" placeholder="AIza..." />
+                    </label>
+                    <label class="text-row">
+                      <span>Model</span>
+                      <select id="ai-gemini-model" class="studio-select"></select>
+                    </label>
+                  </div>
+                </div>
+
+                <div id="ai-fields-pollinations" class="ai-provider-fields hidden">
+                  <div class="field-pair">
+                    <label class="text-row">
+                      <span>Pollinations Key</span>
+                      <input id="ai-poll-key" type="password" autocomplete="off" placeholder="Paste key from enter.pollinations.ai" />
+                    </label>
+                    <label class="text-row">
+                      <span>Model</span>
+                      <input id="ai-poll-model" type="text" autocomplete="off" placeholder="flux" />
+                    </label>
+                  </div>
+                </div>
+
+                <div id="ai-fields-openai" class="ai-provider-fields hidden">
+                  <label class="text-row">
+                    <span>Base URL</span>
+                    <input id="ai-openai-url" type="url" autocomplete="off" placeholder="https://api.openai.com/v1" />
+                  </label>
+                  <div class="field-pair">
+                    <label class="text-row">
+                      <span>API Key</span>
+                      <input id="ai-openai-key" type="password" autocomplete="off" placeholder="sk-..." />
+                    </label>
+                    <label class="text-row">
+                      <span>Model</span>
+                      <input id="ai-openai-model" type="text" autocomplete="off" placeholder="gpt-image-2.5" />
+                    </label>
+                  </div>
+                </div>
+
+                <div class="ai-setup-footer">
+                  <div class="ai-setup-btns">
+                    <button id="btn-ai-save" class="pill-btn pill-green" type="button">Save Settings</button>
+                    <button id="btn-ai-clear" class="mode-chip" type="button">Clear Keys</button>
+                  </div>
+                  <small class="ai-privacy-note">Stored only on this device behind the Parent Gate.</small>
+                </div>
               </div>
 
-              <div class="idea-chip-group">
-                <span class="chip-group-label">Extras</span>
-                <div id="idea-extra-chips" class="chip-scroll"></div>
-              </div>
+              <div class="preset-row" id="idea-presets" aria-label="Creative prompt ideas"></div>
 
-              <div class="mode-toggle-row">
-                <button id="idea-detail-simple" class="mode-chip" type="button">Simple Lines</button>
-                <button id="idea-detail-detailed" class="mode-chip active" type="button">Extra Detail</button>
-              </div>
+              <details id="idea-offline-details" class="idea-offline-details">
+                <summary>Offline Mix-and-Match Builder — Works Without Wi-Fi</summary>
+                <div class="idea-offline-body">
+                  <div class="idea-chip-group">
+                    <span class="chip-group-label">Hero</span>
+                    <div id="idea-hero-chips" class="chip-scroll"></div>
+                  </div>
+                  <div class="idea-chip-group">
+                    <span class="chip-group-label">Setting</span>
+                    <div id="idea-backdrop-chips" class="chip-scroll"></div>
+                  </div>
+                  <div class="idea-chip-group">
+                    <span class="chip-group-label">Extras</span>
+                    <div id="idea-extra-chips" class="chip-scroll"></div>
+                  </div>
+                  <button id="btn-idea-offline-build" class="mode-chip" type="button">Draw Offline Scene</button>
+                </div>
+              </details>
 
               <div class="field-pair">
                 <label class="text-row">
@@ -343,8 +425,28 @@
               <button id="btn-save-idea" class="pill-btn pill-green full-btn" type="button">Add to Coloring Book</button>
             </div>
 
-            <div class="import-preview-wrap idea-preview-wrap">
-              <img id="idea-preview-img" alt="Generated coloring page preview" />
+            <div class="idea-preview-col">
+              <div class="import-preview-wrap idea-preview-wrap">
+                <img id="idea-preview-img" alt="Generated coloring page preview" />
+                <div id="idea-loading-overlay" class="idea-loading-overlay hidden">
+                  <div class="idea-spinner" aria-hidden="true"></div>
+                  <span id="idea-loading-text">Creating your custom coloring page...</span>
+                  <button id="btn-idea-cancel" class="mode-chip" type="button">Cancel</button>
+                </div>
+              </div>
+              <div id="idea-cleanup-bar" class="idea-cleanup-bar hidden" role="group" aria-label="AI line cleanup">
+                <button id="idea-clean-bw" class="mode-chip active" type="button">Crisp B&amp;W</button>
+                <button id="idea-clean-color" class="mode-chip" type="button">Color→Lines</button>
+                <label class="idea-clean-slider">
+                  <span>Detail <strong id="idea-clean-val">58</strong></span>
+                  <input id="idea-clean-darkness" type="range" min="15" max="95" value="58" />
+                </label>
+                <label class="idea-clean-check">
+                  <input id="idea-clean-thicken" type="checkbox" checked />
+                  <span>Thicken</span>
+                </label>
+                <button id="idea-peek-raw" class="mode-chip" type="button">👁 Raw AI</button>
+              </div>
             </div>
           </div>
         </div>

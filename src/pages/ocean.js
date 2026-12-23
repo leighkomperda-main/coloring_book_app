@@ -1,393 +1,539 @@
-import {
-  wrapSvg, INK, star, sparkle, heart, kawaiiEyes, bubbles, seaweed, shell, starfish, fish
-} from './svgHelpers.js';
+// 10 uniquely composed, richly detailed Ocean Explorers coloring pages.
+// Features layered coral reefs, nautical engineering, patterned sea creatures, and varied scenes!
 
-function oceanFloor() {
-  return `<path d="M-20 715 Q260 660 580 715 T1220 695 L1220 860 L-20 860 Z" fill="#FFFFFF"/>`;
+import {
+  INK, wrapRichSvg, mandalaRing, patternStrip, coralFan, nautilusSpiral, seaAnemone,
+  spokedWheel, tileFloor, happyEyes
+} from './ornamentHelpers.js';
+
+function oceanBed(yBase = 715) {
+  return `<path d="M14 ${yBase} Q260 ${yBase - 46} 580 ${yBase} T1186 ${yBase - 18} L1186 826 L14 826 Z"/>`;
 }
 
-// 10 Octonauts-inspired original ocean explorer coloring pages!
+function bubbleTrail(list) {
+  return list.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/><path d="M${x - r * 0.4} ${y - r * 0.35} A${r * 0.42} ${r * 0.42} 0 0 1 ${x} ${y - r * 0.56}" fill="none" stroke-width="3"/>`).join('');
+}
+
+function kelpStalk(x, baseY, h, flip = false) {
+  const dir = flip ? -1 : 1;
+  let out = `<path d="M${x} ${baseY} Q${x + dir * 24} ${baseY - h * 0.35} ${x - dir * 14} ${baseY - h * 0.68} T${x + dir * 16} ${baseY - h}" fill="none" stroke-width="5"/>`;
+  for (let i = 1; i <= 5; i++) {
+    const t = i / 6;
+    const lx = x + (i % 2 === 0 ? 18 : -18) * dir;
+    const ly = baseY - t * h;
+    out += `<ellipse cx="${lx}" cy="${ly.toFixed(1)}" rx="24" ry="10" transform="rotate(${i % 2 === 0 ? -24 : 24} ${lx} ${ly.toFixed(1)})"/>`;
+  }
+  return out;
+}
+
+function angelfish(cx, cy, s = 1, flip = false) {
+  const dir = flip ? -1 : 1;
+  return `<g transform="translate(${cx},${cy}) scale(${dir * s},${s})">
+    <polygon points="-58,0 -88,-32 -76,0 -88,32"/>
+    <path d="M-56 0 C-26 -54 24 -52 56 0 C24 52 -26 54 -56 0 Z"/>
+    <path d="M-18 -36 Q-10 0 -18 36 M8 -38 Q16 0 8 38" fill="none" stroke-width="4.5"/>
+    <circle cx="30" cy="-6" r="6" fill="${INK}" stroke="none"/>
+  </g>`;
+}
+
 export const OCEAN_PAGES = [
   {
     id: 'ocean-octo-hq',
     category: 'ocean',
-    title: 'Octopus Undersea HQ',
-    svg: wrapSvg(`
-      ${bubbles([[135, 165, 34], [215, 250, 18], [1055, 160, 36], [965, 230, 20], [585, 85, 26]])}
-      ${fish(175, 395, 0.85, false)}
-      ${fish(1035, 395, 0.85, true)}
-      ${seaweed(90, 745, 230, 24)}
-      ${seaweed(1110, 745, 245, 26)}
-      ${oceanFloor()}
-      <!-- Giant Undersea Octopus HQ Base tentacles -->
-      <path d="M350 560 C235 555 155 615 165 690 C172 745 255 755 280 705 C260 675 285 630 375 620 Z" fill="#FFFFFF"/>
-      <path d="M850 560 C965 555 1045 615 1035 690 C1028 745 945 755 920 705 C940 675 915 630 825 620 Z" fill="#FFFFFF"/>
-      <path d="M380 615 C305 660 285 755 345 785 C395 805 425 755 415 705 L445 640 Z" fill="#FFFFFF"/>
-      <path d="M820 615 C895 660 915 755 855 785 C805 805 775 755 785 705 L755 640 Z" fill="#FFFFFF"/>
-      <!-- Main dome pod -->
-      <path d="M320 555 C320 265 880 265 880 555 Z" fill="#FFFFFF"/>
-      <rect x="295" y="535" width="610" height="82" rx="38" fill="#FFFFFF"/>
-      <!-- Big round panoramic dome window -->
-      <circle cx="600" cy="405" r="108" fill="#FFFFFF"/>
-      <circle cx="600" cy="405" r="82" fill="#FFFFFF"/>
-      ${kawaiiEyes(600, 392, 30, 11)}
-      <path d="M578 422 Q600 442 622 422" fill="none" stroke-width="5.5"/>
-      <!-- Side portholes -->
-      <circle cx="425" cy="465" r="34" fill="#FFFFFF"/>
-      <circle cx="775" cy="465" r="34" fill="#FFFFFF"/>
-      <!-- Top antenna beacon -->
-      <rect x="572" y="195" width="56" height="82" rx="20" fill="#FFFFFF"/>
-      <circle cx="600" cy="175" r="24" fill="#FFFFFF"/>
-      <!-- Front submarine hatch -->
-      <rect x="528" y="612" width="144" height="120" rx="28" fill="#FFFFFF"/>
-      <circle cx="600" cy="672" r="34" fill="#FFFFFF"/>
-      ${starfish(265, 780, 36, 12)}
-      ${shell(945, 785, 0.72)}
+    title: 'Octopus Research Base',
+    difficulty: 'storybook',
+    svg: wrapRichSvg(`
+      ${bubbleTrail([[130,150,24],[182,215,14],[1062,145,28],[1005,215,16],[600,72,22]])}
+      ${angelfish(185, 365, 0.9, false)}${angelfish(1025, 345, 0.95, true)}
+      ${oceanBed(708)}
+      ${kelpStalk(92, 725, 290, false)}${kelpStalk(1108, 725, 305, true)}
+      ${coralFan(218, 725, 1.0, false)}${coralFan(982, 725, 1.0, true)}
+      <!-- Four riveted docking tentacle legs -->
+      <path d="M352 528 C236 534 152 604 166 678 C178 738 264 742 288 688 C264 654 288 606 382 596 Z"/>
+      <path d="M848 528 C964 534 1048 604 1034 678 C1022 738 936 742 912 688 C936 654 912 606 818 596 Z"/>
+      <path d="M396 588 C320 640 300 738 356 768 C406 788 432 738 424 688 L466 618 Z"/>
+      <path d="M804 588 C880 640 900 738 844 768 C794 788 768 738 776 688 L734 618 Z"/>
+      <!-- Radar mast & dish atop dome -->
+      <rect x="580" y="168" width="40" height="106" rx="8"/>
+      <circle cx="600" cy="146" r="24"/>
+      <line x1="654" y1="226" x2="718" y2="184" stroke-width="6"/>
+      <path d="M698 164 A34 34 0 0 1 744 212 Z"/>
+      <!-- Paneled main research dome -->
+      <path d="M312 536 C312 228 888 228 888 536 Z"/>
+      <path d="M412 292 Q390 412 396 536 M788 292 Q810 412 804 536 M504 252 Q504 394 504 536 M696 252 Q696 394 696 536" fill="none" stroke-width="4"/>
+      <rect x="286" y="514" width="628" height="78" rx="34"/>
+      ${patternStrip(330, 534, 540, 38, 'circles', 10)}
+      <!-- Central panoramic observation window -->
+      <circle cx="600" cy="390" r="102"/><circle cx="600" cy="390" r="78"/>
+      ${mandalaRing(600, 390, 58, 76, 10, false)}
+      ${happyEyes(600, 384, 24, 9, false)}
+      <path d="M582 406 Q600 422 618 406" fill="none" stroke-width="4.5"/>
+      <!-- Airlock hatch with spoked wheel -->
+      <rect x="524" y="592" width="152" height="134" rx="26"/>
+      ${spokedWheel(600, 662, 42, 6)}
+      ${seaAnemone(302, 774, 46)}${nautilusSpiral(902, 774, 42)}
     `)
   },
   {
     id: 'ocean-polar-captain',
     category: 'ocean',
-    title: 'Polar Bear Captain',
-    svg: wrapSvg(`
-      ${bubbles([[160, 180, 32], [1030, 195, 34], [240, 320, 20], [950, 330, 22]])}
-      ${fish(175, 520, 0.8, false)}
-      ${oceanFloor()}
-      ${seaweed(105, 735, 220, 24)}
-      ${seaweed(1090, 735, 240, 24)}
-      <!-- Captain legs & boots -->
-      <rect x="505" y="635" width="76" height="125" rx="28" fill="#FFFFFF"/>
-      <rect x="619" y="635" width="76" height="125" rx="28" fill="#FFFFFF"/>
-      <ellipse cx="535" cy="755" rx="52" ry="26" fill="#FFFFFF"/>
-      <ellipse cx="665" cy="755" rx="52" ry="26" fill="#FFFFFF"/>
-      <!-- Explorer suit torso -->
-      <ellipse cx="600" cy="545" rx="135" ry="125" fill="#FFFFFF"/>
-      <!-- Belt & compass buckle -->
-      <rect x="468" y="575" width="264" height="36" rx="14" fill="#FFFFFF"/>
-      <circle cx="600" cy="593" r="28" fill="#FFFFFF"/>
-      ${star(600, 593, 16, 7)}
-      <!-- Arms waving & holding spyglass/compass -->
-      <path d="M475 505 L360 445" fill="none" stroke-width="48"/>
-      <path d="M475 505 L360 445" stroke="#FFFFFF" stroke-width="32"/>
-      <circle cx="348" cy="438" r="32" fill="#FFFFFF"/>
-      <path d="M725 505 L825 545" fill="none" stroke-width="48"/>
-      <path d="M725 505 L825 545" stroke="#FFFFFF" stroke-width="32"/>
-      <circle cx="842" cy="552" r="32" fill="#FFFFFF"/>
-      <!-- Collar -->
-      <rect x="515" y="420" width="170" height="44" rx="20" fill="#FFFFFF"/>
-      <!-- Polar bear ears & head -->
-      <circle cx="485" cy="245" r="40" fill="#FFFFFF"/>
-      <circle cx="715" cy="245" r="40" fill="#FFFFFF"/>
-      <circle cx="600" cy="315" r="126" fill="#FFFFFF"/>
-      <!-- Captain explorer hat -->
-      <path d="M480 245 Q600 115 720 245 Z" fill="#FFFFFF"/>
-      <path d="M460 250 Q600 205 740 250 Q745 278 600 266 Q455 278 460 250 Z" fill="#FFFFFF"/>
-      <circle cx="600" cy="196" r="22" fill="#FFFFFF"/>
-      <!-- Snout & friendly bear face -->
-      <ellipse cx="600" cy="358" rx="48" ry="36" fill="#FFFFFF"/>
-      ${kawaiiEyes(600, 308, 46, 13)}
-      <ellipse cx="600" cy="346" rx="18" ry="12" fill="${INK}" stroke="none"/>
-      <path d="M578 368 Q600 388 622 368" fill="none" stroke-width="5.5"/>
-      ${starfish(965, 760, 42, 14)}
+    title: 'Polar Bear Captain Helm',
+    difficulty: 'medium',
+    svg: wrapRichSvg(`
+      <!-- Submarine wheelhouse interior walls & round porthole -->
+      <rect x="14" y="14" width="1172" height="585"/>
+      <rect x="14" y="599" width="1172" height="227"/>
+      ${tileFloor(14, 599, 1172, 227, 10, 3)}
+      <!-- Big round porthole on left revealing a smiling whale -->
+      <circle cx="235" cy="260" r="146"/><circle cx="235" cy="260" r="120"/>
+      <path d="M138 278 C178 214 275 210 315 266 C285 316 178 320 138 278 Z"/>
+      <polygon points="310,264 340,238 336,268 348,292 312,282"/>
+      <circle cx="176" cy="266" r="5" fill="${INK}" stroke="none"/>
+      ${bubbleTrail([[198,215,10],[225,192,8]])}
+      <!-- Right instrument console: brass compass, radar, depth dials -->
+      <rect x="855" y="155" width="280" height="215" rx="18"/>
+      <circle cx="935" cy="242" r="54"/><polygon points="935,196 946,242 935,288 924,242"/>
+      <circle cx="1062" cy="242" r="54"/><line x1="1062" y1="242" x2="1096" y2="212" stroke-width="5"/>
+      <line x1="1062" y1="242" x2="1062" y2="196" stroke-width="3.5"/>
+      ${patternStrip(882, 316, 226, 30, 'diamonds', 6)}
+      <!-- Control desk + nautical rope coils -->
+      <rect x="820" y="458" width="330" height="175" rx="14"/>
+      <rect x="858" y="425" width="18" height="36"/><circle cx="867" cy="418" r="12"/>
+      <rect x="912" y="418" width="18" height="44"/><circle cx="921" cy="410" r="12"/>
+      <ellipse cx="1055" cy="456" rx="68" ry="18"/>
+      <ellipse cx="1055" cy="442" rx="54" ry="14"/>
+      <!-- Hero Polar Bear Captain behind ship's wheel -->
+      <g transform="translate(565,375)">
+        <circle cx="-102" cy="-126" r="36"/><circle cx="102" cy="-126" r="36"/>
+        <circle cx="0" cy="-68" r="112"/>
+        <!-- Peaked naval captain cap -->
+        <path d="M-112 -112 Q0 -238 112 -112 Z"/>
+        <path d="M-128 -108 Q0 -142 128 -108 Q128 -86 0 -98 Q-128 -86 -128 -108 Z"/>
+        <circle cx="0" cy="-164" r="18"/>
+        <ellipse cx="0" cy="-26" rx="44" ry="32"/>
+        ${happyEyes(0, -76, 40, 12, false)}
+        <ellipse cx="0" cy="-38" rx="16" ry="11" fill="${INK}" stroke="none"/>
+        <path d="M-20 -16 Q0 2 20 -16" fill="none" stroke-width="5"/>
+        <!-- Buttoned naval jacket -->
+        <path d="M-122 46 L122 46 L146 250 L-146 250 Z"/>
+        <path d="M-64 46 L0 112 L64 46 Z"/>
+        <circle cx="-24" cy="142" r="9"/><circle cx="24" cy="142" r="9"/>
+        <circle cx="-24" cy="192" r="9"/><circle cx="24" cy="192" r="9"/>
+        <!-- Grand wooden ship's wheel in foreground -->
+        ${spokedWheel(0, 212, 138, 8)}
+        <circle cx="0" cy="212" r="112" fill="none"/>
+        <!-- Paws gripping wheel -->
+        <ellipse cx="-122" cy="158" rx="34" ry="26" transform="rotate(-28 -122 158)"/>
+        <ellipse cx="122" cy="158" rx="34" ry="26" transform="rotate(28 122 158)"/>
+      </g>
     `)
   },
   {
     id: 'ocean-pirate-cat',
     category: 'ocean',
-    title: 'Brave Explorer Cat',
-    svg: wrapSvg(`
-      ${bubbles([[180, 175, 32], [1035, 165, 30], [260, 295, 18]])}
-      ${oceanFloor()}
-      ${seaweed(105, 745, 210, 24)}
-      ${fish(1025, 495, 0.85, true)}
-      <!-- Tail -->
-      <path d="M715 625 C835 615 865 505 805 475 C775 460 765 515 785 535" fill="none" stroke-width="34"/>
-      <path d="M715 625 C835 615 865 505 805 475 C775 460 765 515 785 535" fill="none" stroke="#FFFFFF" stroke-width="19"/>
-      <!-- Boots -->
-      <rect x="512" y="635" width="66" height="118" rx="26" fill="#FFFFFF"/>
-      <rect x="622" y="635" width="66" height="118" rx="26" fill="#FFFFFF"/>
-      <!-- Explorer tunic & belt -->
-      <ellipse cx="600" cy="545" rx="126" ry="118" fill="#FFFFFF"/>
-      <rect x="478" y="575" width="244" height="34" rx="14" fill="#FFFFFF"/>
-      <circle cx="600" cy="592" r="24" fill="#FFFFFF"/>
-      <!-- Arm holding spyglass -->
-      <path d="M485 505 L360 465" fill="none" stroke-width="44"/>
-      <path d="M485 505 L360 465" stroke="#FFFFFF" stroke-width="28"/>
-      <g transform="translate(320, 445) rotate(-25)">
-        <rect x="-78" y="-20" width="108" height="40" rx="10" fill="#FFFFFF"/>
-        <ellipse cx="-78" cy="0" rx="14" ry="28" fill="#FFFFFF"/>
+    title: 'Explorer Cat & Coral Map',
+    difficulty: 'storybook',
+    svg: wrapRichSvg(`
+      ${bubbleTrail([[145,140,26],[215,205,14],[1045,165,24],[975,235,16]])}
+      ${oceanBed(715)}
+      <!-- Steep rocky reef ledge on left & coral canyon right -->
+      <path d="M14 505 L280 515 L445 645 L495 826 L14 826 Z"/>
+      ${coralFan(92, 508, 1.0, false)}${coralFan(1055, 712, 1.25, true)}
+      ${kelpStalk(932, 718, 340, false)}${kelpStalk(1118, 725, 290, true)}
+      <!-- Sunken lantern glowing on reef -->
+      <g transform="translate(820,628)">
+        <rect x="-26" y="-56" width="52" height="14" rx="4"/>
+        <rect x="-32" y="-42" width="64" height="68" rx="8"/>
+        <rect x="-38" y="26" width="76" height="14" rx="4"/>
+        <path d="M0 -24 Q-16 -2 0 12 Q16 -2 0 -24 Z"/>
       </g>
-      <circle cx="355" cy="462" r="28" fill="#FFFFFF"/>
-      <!-- Right arm on hip -->
-      <path d="M715 510 L805 565 L735 605" fill="none" stroke-width="40"/>
-      <path d="M715 510 L805 565 L735 605" fill="none" stroke="#FFFFFF" stroke-width="24"/>
-      <!-- Cat ears & head -->
-      <polygon points="480,270 465,140 555,220" fill="#FFFFFF"/>
-      <polygon points="720,270 735,140 645,220" fill="#FFFFFF"/>
-      <ellipse cx="600" cy="332" rx="134" ry="115" fill="#FFFFFF"/>
-      <!-- Bandana / pirate explorer hat -->
-      <path d="M452 275 Q600 135 748 275 Q600 225 452 275 Z" fill="#FFFFFF"/>
-      <!-- Cute eye patch & smiling eye -->
-      <line x1="478" y1="292" x2="722" y2="312" stroke-width="7"/>
-      <circle cx="554" cy="322" r="26" fill="${INK}" stroke="none"/>
-      <circle cx="648" cy="322" r="15" fill="${INK}" stroke="none"/>
-      <circle cx="653" cy="316" r="5.5" fill="#FFFFFF" stroke="none"/>
-      <!-- Nose, whiskers, grin -->
-      <ellipse cx="600" cy="355" rx="16" ry="11" fill="${INK}" stroke="none"/>
-      <path d="M565 375 Q600 404 635 375" fill="none" stroke-width="6"/>
-      <line x1="490" y1="352" x2="435" y2="342" stroke-width="5.5"/>
-      <line x1="492" y1="370" x2="438" y2="380" stroke-width="5.5"/>
-      <line x1="710" y1="352" x2="765" y2="342" stroke-width="5.5"/>
-      <line x1="708" y1="370" x2="762" y2="380" stroke-width="5.5"/>
-      ${shell(245, 765, 0.85)}
-      ${starfish(965, 760, 42, -14)}
+      <!-- Playful crab foreground -->
+      <g transform="translate(650,745)">
+        <ellipse cx="0" cy="0" rx="52" ry="30"/>
+        <path d="M-42 -12 L-72 -46 Q-92 -66 -74 -26 Z"/><path d="M42 -12 L72 -46 Q92 -66 74 -26 Z"/>
+        <line x1="-22" y1="-26" x2="-28" y2="-48"/><circle cx="-28" cy="-52" r="8"/>
+        <line x1="22" y1="-26" x2="28" y2="-48"/><circle cx="28" cy="-52" r="8"/>
+      </g>
+      <!-- Explorer cat perched on rocky ledge with spyglass & unfurled map -->
+      <g transform="translate(385,372)">
+        <!-- Curvy tail -->
+        <path d="M-112 195 C-222 185 -236 62 -164 46 C-138 40 -132 76 -160 88" fill="none" stroke-width="30"/>
+        <path d="M-112 195 C-222 185 -236 62 -164 46 C-138 40 -132 76 -160 88" fill="none" stroke="#FFFFFF" stroke-width="16"/>
+        <!-- Boots & coat -->
+        <rect x="-66" y="218" width="54" height="92" rx="18"/><rect x="16" y="218" width="54" height="92" rx="18"/>
+        <path d="M-92 66 L92 66 L116 232 L-116 232 Z"/>
+        ${patternStrip(-98, 162, 196, 26, 'stripes', 7)}
+        <!-- Head, cat ears, bandana, eyepatch -->
+        <polygon points="-86,-72 -106,-172 -18,-118"/><polygon points="86,-72 106,-172 18,-118"/>
+        <ellipse cx="0" cy="-16" rx="108" ry="88"/>
+        <path d="M-108 -34 Q0 -132 108 -34 Q0 -76 -108 -34 Z"/>
+        <line x1="-102" y1="-36" x2="102" y2="-16" stroke-width="6"/>
+        <circle cx="-38" cy="-20" r="22" fill="${INK}" stroke="none"/>
+        <circle cx="40" cy="-18" r="12" fill="${INK}" stroke="none"/>
+        <circle cx="44" cy="-23" r="4" fill="#FFFFFF" stroke="none"/>
+        <ellipse cx="0" cy="14" rx="12" ry="8" fill="${INK}" stroke="none"/>
+        <path d="M-24 28 Q0 48 24 28" fill="none" stroke-width="5"/>
+        <!-- Raised arm holding brass spyglass -->
+        <path d="M84 88 L206 38" fill="none" stroke-width="34"/>
+        <path d="M84 88 L206 38" fill="none" stroke="#FFFFFF" stroke-width="20"/>
+        <g transform="translate(262,14) rotate(-22)">
+          <rect x="-54" y="-16" width="52" height="32" rx="4"/><rect x="-2" y="-22" width="56" height="44" rx="6"/>
+          <ellipse cx="56" cy="0" rx="10" ry="24"/>
+        </g>
+      </g>
+      <!-- Giant unfurled treasure map floating/held upper-right -->
+      <g transform="translate(795,280) rotate(5)">
+        <rect x="-120" y="-92" width="240" height="184" rx="10"/>
+        <rect x="-132" y="-102" width="26" height="204" rx="12"/>
+        <rect x="106" y="-102" width="26" height="204" rx="12"/>
+        <path d="M-76 48 Q-20 8 24 38 T76 -42" fill="none" stroke-dasharray="10 10" stroke-width="5"/>
+        <path d="M62 -56 L90 -28 M90 -56 L62 -28" stroke-width="7"/>
+        <circle cx="-68" cy="-38" r="22"/>
+      </g>
+      ${angelfish(172, 275, 0.85, false)}
     `)
   },
   {
     id: 'ocean-penguin-medic',
     category: 'ocean',
-    title: 'Penguin Medic Hero',
-    svg: wrapSvg(`
-      ${bubbles([[180, 165, 30], [1020, 185, 36], [925, 290, 20]])}
-      ${oceanFloor()}
-      ${seaweed(105, 740, 235, 26)}
-      ${seaweed(1105, 740, 210, 24)}
-      <!-- Penguin feet -->
-      <ellipse cx="525" cy="752" rx="64" ry="26" fill="#FFFFFF"/>
-      <ellipse cx="675" cy="752" rx="64" ry="26" fill="#FFFFFF"/>
-      <!-- Round penguin body -->
-      <ellipse cx="600" cy="545" rx="155" ry="195" fill="#FFFFFF"/>
-      <ellipse cx="600" cy="575" rx="108" ry="145" fill="#FFFFFF"/>
-      <!-- Flippers -->
-      <ellipse cx="420" cy="535" rx="44" ry="102" transform="rotate(24 420 535)" fill="#FFFFFF"/>
-      <ellipse cx="785" cy="540" rx="44" ry="102" transform="rotate(-24 785 540)" fill="#FFFFFF"/>
-      <!-- Medic helmet & head -->
-      <circle cx="600" cy="305" r="118" fill="#FFFFFF"/>
-      <path d="M482 285 Q600 165 718 285 Q600 245 482 285 Z" fill="#FFFFFF"/>
-      <circle cx="600" cy="212" r="24" fill="#FFFFFF"/>
-      <line x1="600" y1="198" x2="600" y2="226" stroke-width="6"/>
-      <line x1="586" y1="212" x2="614" y2="212" stroke-width="6"/>
-      <!-- Penguin eyes & cute beak -->
-      ${kawaiiEyes(600, 308, 42, 14)}
-      <path d="M565 335 Q600 322 635 335 Q600 392 565 335 Z" fill="#FFFFFF"/>
-      <!-- First-aid rescue bag on floor beside penguin -->
-      <rect x="820" y="595" width="168" height="126" rx="22" fill="#FFFFFF"/>
-      <path d="M865 595 L865 560 L943 560 L943 595" fill="none" stroke-width="10"/>
-      <rect x="888" y="622" width="32" height="72" rx="6" fill="#FFFFFF"/>
-      <rect x="868" y="642" width="72" height="32" rx="6" fill="#FFFFFF"/>
-      <!-- Cute starfish friend -->
-      ${starfish(265, 695, 56, 8)}
-      ${fish(215, 360, 0.85, false)}
+    title: 'Penguin Medic Reef Clinic',
+    difficulty: 'storybook',
+    svg: wrapRichSvg(`
+      ${bubbleTrail([[140,145,24],[210,205,12],[1050,155,26],[965,220,16]])}
+      ${oceanBed(710)}
+      ${kelpStalk(92, 720, 320, false)}${kelpStalk(1108, 720, 310, true)}
+      <!-- Cozy coral apothecary shelf on right -->
+      <path d="M848 250 L1052 250 M848 360 L1052 360" stroke-width="10"/>
+      <rect x="875" y="182" width="38" height="68" rx="8"/><rect x="884" y="168" width="20" height="14"/>
+      <circle cx="964" cy="216" r="30"/><rect x="954" y="176" width="20" height="14"/>
+      <polygon points="1008,250 1028,184 1048,250"/>
+      <rect x="886" y="294" width="44" height="66" rx="10"/><rect x="958" y="302" width="70" height="58" rx="10"/>
+      <!-- Kelp-bed clinic table center-right -->
+      <rect x="615" y="545" width="340" height="34" rx="12"/>
+      <rect x="652" y="579" width="26" height="140"/><rect x="892" y="579" width="26" height="140"/>
+      <!-- Smiling baby sea otter patient with bandaged flipper -->
+      <g transform="translate(788,496)">
+        <ellipse cx="-68" cy="18" rx="56" ry="26" transform="rotate(-12 -68 18)"/>
+        <ellipse cx="0" cy="0" rx="88" ry="44"/>
+        <circle cx="88" cy="-22" r="46"/>
+        <circle cx="56" cy="-58" r="14"/><circle cx="116" cy="-56" r="14"/>
+        ${happyEyes(88, -26, 16, 6, false)}
+        <ellipse cx="88" cy="-8" rx="9" ry="6" fill="${INK}" stroke="none"/>
+        <!-- Crossed bandage wrap on flipper -->
+        <rect x="-18" y="18" width="44" height="22" rx="8"/>
+        <line x1="-2" y1="22" x2="10" y2="36"/><line x1="10" y1="22" x2="-2" y2="36"/>
+      </g>
+      <!-- Penguin medic hero on left with nurse cap & medical kit -->
+      <g transform="translate(362,482)">
+        <ellipse cx="-52" cy="222" rx="54" ry="22"/><ellipse cx="52" cy="222" rx="54" ry="22"/>
+        <ellipse cx="0" cy="52" rx="134" ry="172"/>
+        <ellipse cx="0" cy="84" rx="92" ry="126"/>
+        <ellipse cx="-142" cy="48" rx="34" ry="88" transform="rotate(24 -142 48)"/>
+        <ellipse cx="144" cy="24" rx="34" ry="86" transform="rotate(-54 144 24)"/>
+        <circle cx="0" cy="-148" r="98"/>
+        <!-- Medic cap with emblem cross -->
+        <path d="M-86 -208 L-68 -278 L68 -278 L86 -208 Z"/>
+        <rect x="-10" y="-264" width="20" height="44"/><rect x="-22" y="-252" width="44" height="20"/>
+        ${happyEyes(0, -148, 34, 11, false)}
+        <path d="M-28 -124 Q0 -136 28 -124 Q0 -84 -28 -124 Z"/>
+        <!-- Striped scarf -->
+        <path d="M-76 -62 Q0 -38 76 -62 L76 -36 Q0 -12 -76 -36 Z"/>
+      </g>
+      <!-- Open medical kit foreground -->
+      <rect x="495" y="655" width="166" height="114" rx="18"/>
+      <path d="M542 655 L542 622 L614 622 L614 655" fill="none" stroke-width="10"/>
+      <rect x="566" y="678" width="24" height="68" rx="5"/><rect x="544" y="700" width="68" height="24" rx="5"/>
+      ${nautilusSpiral(210, 760, 44)}${coralFan(1015, 725, 0.9, true)}
+      ${angelfish(185, 295, 0.85, false)}
     `)
   },
   {
     id: 'ocean-bunny-sub',
     category: 'ocean',
     title: 'Bunny Mini Submarine',
-    svg: wrapSvg(`
-      ${bubbles([[160, 185, 30], [230, 125, 18], [985, 195, 36], [910, 290, 20], [180, 440, 24], [1045, 425, 22]])}
-      ${oceanFloor()}
-      ${seaweed(120, 745, 250, 28)}
-      ${seaweed(1080, 745, 230, 26)}
-      <!-- Propeller back -->
-      <rect x="200" y="425" width="80" height="44" rx="14" fill="#FFFFFF"/>
-      <ellipse cx="192" cy="400" rx="18" ry="48" fill="#FFFFFF"/>
-      <ellipse cx="192" cy="494" rx="18" ry="48" fill="#FFFFFF"/>
-      <!-- Top shark fin & periscope -->
-      <path d="M510 278 Q555 155 645 278 Z" fill="#FFFFFF"/>
-      <!-- Submarine sleek body -->
-      <path d="M270 445 C270 280 945 280 945 455 C945 615 270 615 270 445 Z" fill="#FFFFFF"/>
-      <!-- Friendly submarine smile -->
-      <path d="M845 505 Q895 520 925 485" fill="none" stroke-width="6"/>
-      <!-- Giant clear cockpit bubble dome -->
-      <path d="M475 415 A155 155 0 0 1 785 415 Z" fill="#FFFFFF"/>
-      <!-- Bunny engineer peeking inside dome! -->
-      <ellipse cx="595" cy="295" rx="22" ry="62" transform="rotate(-12 595 295)" fill="#FFFFFF"/>
-      <ellipse cx="665" cy="295" rx="22" ry="62" transform="rotate(12 665 295)" fill="#FFFFFF"/>
-      <circle cx="630" cy="368" r="62" fill="#FFFFFF"/>
-      ${kawaiiEyes(630, 360, 22, 9)}
-      <path d="M614 385 Q630 400 646 385" fill="none" stroke-width="5"/>
-      <!-- Side submarine fins & portholes -->
-      <ellipse cx="565" cy="545" rx="68" ry="26" fill="#FFFFFF"/>
-      <circle cx="385" cy="448" r="42" fill="#FFFFFF"/>
-      <circle cx="385" cy="448" r="24" fill="#FFFFFF"/>
-      <!-- Front spotlight -->
-      <circle cx="945" cy="445" r="24" fill="#FFFFFF"/>
-      ${fish(885, 195, 0.72, true)}
-      ${starfish(460, 760, 40, -10)}
-      ${shell(760, 765, 0.78)}
+    difficulty: 'storybook',
+    svg: wrapRichSvg(`
+      ${bubbleTrail([[120,180,22],[185,120,14],[1100,150,24],[1025,220,16],[140,470,18],[240,560,12]])}
+      ${oceanBed(724)}
+      ${kelpStalk(92, 735, 390, false)}${kelpStalk(1108, 735, 380, true)}
+      <!-- School of patterned angelfish -->
+      ${angelfish(975, 240, 0.72, true)}${angelfish(1055, 315, 0.56, true)}${angelfish(945, 378, 0.62, true)}
+      <!-- Mechanical grabber claw arm front -->
+      <path d="M895 492 L1005 552 L1068 518" fill="none" stroke-width="18"/>
+      <path d="M895 492 L1005 552 L1068 518" fill="none" stroke="#FFFFFF" stroke-width="8"/>
+      <path d="M1066 518 L1112 486 M1066 518 L1112 548" stroke-width="10"/>
+      <circle cx="1005" cy="552" r="14"/>
+      <!-- Spinning rear propeller -->
+      <rect x="195" y="422" width="76" height="44" rx="12"/>
+      <ellipse cx="186" cy="390" rx="18" ry="52"/><ellipse cx="186" cy="498" rx="18" ry="52"/>
+      <!-- Sleek paneled submarine hull -->
+      <path d="M518 286 L518 205 L618 205 L652 286 Z"/>
+      <rect x="556" y="142" width="22" height="64"/><path d="M556 142 L614 142 L614 166 L556 166 Z"/>
+      <path d="M262 444 C262 272 938 272 938 446 C938 612 262 612 262 444 Z"/>
+      ${patternStrip(308, 494, 594, 28, 'diamonds', 12)}
+      <!-- Riveted hull portholes -->
+      <circle cx="386" cy="412" r="46"/><circle cx="386" cy="412" r="30"/>
+      <circle cx="848" cy="412" r="24"/>
+      <!-- Glass canopy cockpit with goggle-wearing bunny engineer! -->
+      <path d="M468 416 A156 142 0 0 1 780 416 Z"/>
+      <g transform="translate(624,376)">
+        <ellipse cx="-26" cy="-78" rx="16" ry="48" transform="rotate(-14 -26 -78)"/>
+        <ellipse cx="26" cy="-78" rx="16" ry="48" transform="rotate(14 26 -78)"/>
+        <circle cx="0" cy="-12" r="54"/>
+        <!-- Engineer goggles on forehead -->
+        <rect x="-42" y="-56" width="36" height="24" rx="10"/><rect x="6" y="-56" width="36" height="24" rx="10"/>
+        ${happyEyes(0, -10, 18, 7, false)}
+        <path d="M-14 10 Q0 24 14 10" fill="none" stroke-width="4.5"/>
+        <!-- Control levers -->
+        <line x1="-68" y1="38" x2="-82" y2="8" stroke-width="5"/><circle cx="-82" cy="4" r="8"/>
+        <line x1="68" y1="38" x2="82" y2="8" stroke-width="5"/><circle cx="82" cy="4" r="8"/>
+      </g>
+      <!-- Headlight beams & seabed coral -->
+      <path d="M936 446 L1120 398 L1120 494 Z" fill="none" stroke-dasharray="10 10" stroke-width="4"/>
+      ${coralFan(272, 742, 0.95, false)}${seaAnemone(568, 774, 54)}${nautilusSpiral(815, 768, 48)}
     `)
   },
   {
     id: 'ocean-octopus-prof',
     category: 'ocean',
-    title: 'Octopus Professor Reef',
-    svg: wrapSvg(`
-      ${bubbles([[180, 175, 34], [1020, 170, 32], [585, 110, 22]])}
-      ${oceanFloor()}
-      ${seaweed(90, 745, 250, 28)}
-      ${seaweed(1110, 745, 255, 28)}
-      <!-- Coral branches -->
-      <path d="M180 735 L180 570 C180 520 220 520 220 570 L220 620 L255 585 C280 555 315 585 288 615 L235 675 L235 735 Z" fill="#FFFFFF"/>
-      <path d="M975 735 L975 560 C975 510 1020 510 1020 560 L1020 615 L930 570 C900 555 880 595 915 612 L960 655 L960 735 Z" fill="#FFFFFF"/>
-      <!-- Curvy octopus tentacles -->
-      <path d="M465 485 C345 505 295 620 355 685 C385 715 435 675 415 640 C430 605 470 575 505 555 Z" fill="#FFFFFF"/>
-      <path d="M735 485 C855 505 905 620 845 685 C815 715 765 675 785 640 C770 605 730 575 695 555 Z" fill="#FFFFFF"/>
-      <path d="M515 525 C465 595 450 715 515 745 C565 765 580 705 555 660 L575 550 Z" fill="#FFFFFF"/>
-      <path d="M685 525 C735 595 750 715 685 745 C635 765 620 705 645 660 L625 550 Z" fill="#FFFFFF"/>
-      <!-- Big round octopus head -->
-      <ellipse cx="600" cy="365" rx="175" ry="165" fill="#FFFFFF"/>
-      <!-- Smart monocle & magnifying glass -->
-      <circle cx="535" cy="368" r="20" fill="${INK}" stroke="none"/>
-      <circle cx="542" cy="360" r="7" fill="#FFFFFF" stroke="none"/>
-      <circle cx="665" cy="368" r="20" fill="${INK}" stroke="none"/>
-      <circle cx="672" cy="360" r="7" fill="#FFFFFF" stroke="none"/>
-      <circle cx="665" cy="368" r="46" fill="none" stroke-width="8"/>
-      <path d="M711 382 Q730 435 700 475" fill="none" stroke-width="5"/>
-      <!-- Cheerful bow-tie & smile -->
-      <path d="M565 442 Q600 472 635 442" fill="none" stroke-width="6"/>
-      <polygon points="555,500 600,520 555,540" fill="#FFFFFF"/>
-      <polygon points="645,500 600,520 645,540" fill="#FFFFFF"/>
-      <circle cx="600" cy="520" r="14" fill="#FFFFFF"/>
-      <!-- Tiny explorer cap -->
-      <ellipse cx="600" cy="210" rx="110" ry="26" fill="#FFFFFF"/>
-      <path d="M520 210 Q600 135 680 210 Z" fill="#FFFFFF"/>
-      ${fish(245, 295, 0.8, false)}
-      ${starfish(595, 765, 38, 10)}
+    title: 'Octopus Professor Library',
+    difficulty: 'detailed',
+    detailed: true,
+    svg: wrapRichSvg(`
+      <!-- Arched underwater library cavern framing -->
+      <path d="M14 745 L14 14 L1186 14 L1186 745 L1035 745 L1035 285 C1035 62 165 62 165 285 L165 745 Z"/>
+      <!-- Embedded coral bookshelves on both cavern walls -->
+      <rect x="44" y="295" width="108" height="310" rx="8"/>
+      <line x1="44" y1="398" x2="152" y2="398"/><line x1="44" y1="502" x2="152" y2="502"/>
+      ${[0,1,2].map(r=>[0,1,2,3].map(b=>`<rect x="${52+b*24}" y="${336+r*103}" width="18" height="${62-b*4}" rx="2"/>`).join('')).join('')}
+      <rect x="1048" y="295" width="108" height="310" rx="8"/>
+      <line x1="1048" y1="398" x2="1156" y2="398"/><line x1="1048" y1="502" x2="1156" y2="502"/>
+      ${[0,1,2].map(r=>[0,1,2,3].map(b=>`<rect x="${1056+b*24}" y="${336+r*103}" width="18" height="${58+(b%2)*8}" rx="2"/>`).join('')).join('')}
+      ${oceanBed(735)}
+      ${bubbleTrail([[310,165,18],[885,155,20],[600,98,14]])}
+      <!-- Eight expressive curling tentacles holding library items! -->
+      <path d="M458 430 C320 448 242 542 292 612 C328 658 378 606 346 572 C368 530 434 498 486 482 Z"/>
+      <path d="M742 430 C880 448 958 542 908 612 C872 658 822 606 854 572 C832 530 766 498 714 482 Z"/>
+      <path d="M498 468 C408 552 385 688 455 724 C508 748 536 688 504 646 C498 592 528 532 552 486 Z"/>
+      <path d="M702 468 C792 552 815 688 745 724 C692 748 664 688 696 646 C702 592 672 532 648 486 Z"/>
+      <path d="M472 372 C350 318 282 332 272 288 C294 268 352 284 486 342 Z"/>
+      <path d="M728 372 C850 318 918 332 928 288 C906 268 848 284 714 342 Z"/>
+      <!-- Held items: magnifying glass left, glowing jelly jar right, scroll & book stack -->
+      <circle cx="248" cy="245" r="46"/><circle cx="248" cy="245" r="32"/>
+      <line x1="278" y1="276" x2="318" y2="316" stroke-width="10"/>
+      <rect x="912" y="212" width="66" height="86" rx="14"/><rect x="920" y="196" width="50" height="16" rx="4"/>
+      <path d="M926 254 C926 226 964 226 964 254 Z"/>
+      <line x1="934" y1="254" x2="932" y2="278"/><line x1="946" y1="254" x2="948" y2="282"/><line x1="956" y1="254" x2="958" y2="276"/>
+      <rect x="218" y="618" width="126" height="28" rx="6"/><rect x="228" y="590" width="110" height="28" rx="6"/>
+      <rect x="855" y="608" width="122" height="32" rx="8"/><circle cx="855" cy="624" r="16"/><circle cx="977" cy="624" r="16"/>
+      <!-- Wise bespectacled octopus professor head -->
+      <ellipse cx="600" cy="316" rx="158" ry="146"/>
+      ${mandalaRing(600, 224, 18, 42, 8, false)}
+      <!-- Graduation/explorer mortar cap -->
+      <polygon points="482,196 600,152 718,196 600,236"/>
+      <line x1="718" y1="196" x2="736" y2="254" stroke-width="5"/><circle cx="736" cy="260" r="9"/>
+      <!-- Round spectacles & bowtie -->
+      <circle cx="536" cy="322" r="42"/><circle cx="664" cy="322" r="42"/>
+      <line x1="578" y1="322" x2="622" y2="322" stroke-width="6"/>
+      ${happyEyes(600, 322, 64, 12, false)}
+      <path d="M566 392 Q600 422 634 392" fill="none" stroke-width="5.5"/>
+      <polygon points="552,448 600,468 552,488"/><polygon points="648,448 600,468 648,488"/>
+      <circle cx="600" cy="468" r="14"/>
+      ${nautilusSpiral(600, 770, 48)}${coralFan(135, 745, 0.9, false)}${coralFan(1065, 745, 0.9, true)}
     `)
   },
   {
     id: 'ocean-veggie-buddies',
     category: 'ocean',
-    title: 'Sea Veggie Helpers',
-    svg: wrapSvg(`
-      ${bubbles([[190, 145, 28], [1010, 155, 32], [600, 115, 24]])}
-      ${sparkle(360, 210, 26)}
-      ${sparkle(850, 210, 26)}
-      <!-- Cozy kitchen table -->
-      <rect x="110" y="595" width="980" height="205" rx="22" fill="#FFFFFF"/>
-      <!-- Left Turnip Buddy -->
-      <path d="M350 325 C310 245 360 190 385 265 C395 210 445 210 435 280 C475 230 505 285 450 335 Z" fill="#FFFFFF"/>
-      <ellipse cx="395" cy="465" rx="122" ry="145" fill="#FFFFFF"/>
-      <rect x="330" y="295" width="130" height="62" rx="18" fill="#FFFFFF"/>
-      <circle cx="350" cy="285" r="34" fill="#FFFFFF"/>
-      <circle cx="395" cy="268" r="38" fill="#FFFFFF"/>
-      <circle cx="440" cy="285" r="34" fill="#FFFFFF"/>
-      ${kawaiiEyes(395, 455, 38, 12)}
-      <path d="M368 495 Q395 520 422 495" fill="none" stroke-width="6"/>
-      <!-- Right Radish Buddy -->
-      <path d="M770 325 C735 250 785 205 805 270 C820 215 865 225 855 288 C895 245 918 295 865 340 Z" fill="#FFFFFF"/>
-      <ellipse cx="815" cy="475" rx="115" ry="132" fill="#FFFFFF"/>
-      ${kawaiiEyes(815, 465, 34, 12)}
-      <path d="M792 502 Q815 524 838 502" fill="none" stroke-width="6"/>
-      <!-- Big Sea Cupcake in center! -->
-      <path d="M525 595 L675 595 L650 715 L550 715 Z" fill="#FFFFFF"/>
-      <path d="M505 595 C495 535 555 510 580 525 C595 490 635 495 645 525 C685 515 710 555 690 595 Z" fill="#FFFFFF"/>
-      <circle cx="600" cy="480" r="24" fill="#FFFFFF"/>
-      ${heart(600, 650, 26)}
-      ${star(260, 695, 32, 14)}
-      ${star(940, 695, 32, 14)}
+    title: 'Submarine Galley Kitchen',
+    difficulty: 'storybook',
+    svg: wrapRichSvg(`
+      <!-- Round submarine galley portholes -->
+      <circle cx="215" cy="182" r="88"/><circle cx="215" cy="182" r="68"/>
+      ${angelfish(210, 185, 0.56, false)}
+      <circle cx="985" cy="182" r="88"/><circle cx="985" cy="182" r="68"/>
+      ${angelfish(988, 184, 0.56, true)}
+      <!-- Hanging copper pots & ladles rack -->
+      <line x1="360" y1="126" x2="840" y2="126" stroke-width="8"/>
+      <line x1="435" y1="126" x2="435" y2="188"/><circle cx="435" cy="212" r="28"/>
+      <line x1="540" y1="126" x2="540" y2="205"/><path d="M510 205 L570 205 L562 248 L518 248 Z"/>
+      <line x1="655" y1="126" x2="655" y2="195"/><rect x="646" y="195" width="18" height="58" rx="6"/>
+      <line x1="760" y1="126" x2="760" y2="190"/><circle cx="760" cy="216" r="30"/>
+      <!-- Checkered kitchen floor -->
+      ${tileFloor(14, 588, 1172, 238, 12, 3)}
+      <!-- Central galley stove counter -->
+      <rect x="112" y="518" width="976" height="46" rx="10"/>
+      <rect x="136" y="564" width="928" height="198" rx="14"/>
+      ${patternStrip(156, 616, 888, 36, 'diamonds', 14)}
+      <!-- Big bubbling kelp soup pot left -->
+      <rect x="200" y="420" width="150" height="100" rx="14"/>
+      <ellipse cx="275" cy="420" rx="75" ry="18"/>
+      ${bubbleTrail([[248,376,16],[286,356,22],[318,382,12],[268,318,14]])}
+      <!-- Trio of distinct smiling sea-veggie chef buddies! -->
+      <!-- 1. Turnip Chef -->
+      <g transform="translate(465,422)">
+        <path d="M-32 -128 C-56 -178 -14 -192 0 -144 C14 -192 56 -178 32 -128 Z"/>
+        <ellipse cx="0" cy="-22" rx="76" ry="88"/>
+        <rect x="-46" y="-128" width="92" height="44" rx="10"/>
+        <circle cx="-32" cy="-136" r="24"/><circle cx="0" cy="-148" r="28"/><circle cx="32" cy="-136" r="24"/>
+        ${happyEyes(0, -28, 24, 8, false)}
+        <path d="M-18 -6 Q0 12 18 -6" fill="none" stroke-width="4.5"/>
+      </g>
+      <!-- 2. Radish Baker -->
+      <g transform="translate(650,432)">
+        <path d="M-24 -100 C-56 -156 -8 -168 0 -116 C8 -168 56 -156 24 -100 Z"/>
+        <ellipse cx="0" cy="-14" rx="68" ry="78"/>
+        ${happyEyes(0, -22, 20, 7.5, false)}
+        <path d="M-16 -2 Q0 14 16 -2" fill="none" stroke-width="4.5"/>
+      </g>
+      <!-- 3. Pea-pod Helper holding spoon -->
+      <g transform="translate(822,438)">
+        <ellipse cx="0" cy="-20" rx="54" ry="84" transform="rotate(-10 0 -20)"/>
+        <circle cx="-4" cy="-64" r="26"/><circle cx="4" cy="-12" r="28"/><circle cx="12" cy="40" r="24"/>
+        ${happyEyes(-4, -66, 9, 3.8, false)}
+        ${happyEyes(4, -14, 10, 4, false)}
+      </g>
+      <!-- Tiered sea-cupcake tray right counter -->
+      <rect x="920" y="420" width="124" height="98" rx="10"/>
+      <path d="M936 420 L954 366 L1010 366 L1028 420 Z"/>
+      <path d="M928 368 C924 328 966 312 982 328 C998 312 1040 328 1036 368 Z"/>
+      <circle cx="982" cy="306" r="14"/>
     `)
   },
   {
     id: 'ocean-manta-sub',
     category: 'ocean',
-    title: 'Manta-Ray Explorer Sub',
-    svg: wrapSvg(`
-      ${bubbles([[180, 175, 32], [310, 125, 18], [990, 180, 34], [1075, 290, 20], [185, 520, 24]])}
-      ${oceanFloor()}
-      ${seaweed(110, 745, 245, 28)}
-      ${seaweed(245, 745, 180, 22)}
-      ${seaweed(1090, 745, 245, 28)}
-      <!-- Sweeping Manta-Ray Sub wings -->
-      <path d="M225 465 C340 285 585 265 735 355 C865 345 1015 395 1045 455 C1015 515 865 565 735 555 C585 655 340 645 225 465 Z" fill="#FFFFFF"/>
-      <!-- Pointy back tail -->
-      <path d="M235 450 L75 425 L195 495 Z" fill="#FFFFFF"/>
-      <!-- Two sweeping wing fins -->
-      <path d="M475 345 C425 195 575 185 655 320 Z" fill="#FFFFFF"/>
-      <path d="M475 585 C425 725 575 735 655 600 Z" fill="#FFFFFF"/>
-      <!-- Cockpit window -->
-      <path d="M620 400 A115 85 0 0 1 855 445 Q730 485 620 445 Z" fill="#FFFFFF"/>
-      <path d="M665 390 Q730 375 790 398" fill="none" stroke-width="5"/>
-      <!-- Side accent stripes & turbine vents -->
-      <ellipse cx="430" cy="465" rx="68" ry="38" fill="#FFFFFF"/>
-      <circle cx="430" cy="465" r="18" fill="#FFFFFF"/>
-      <circle cx="945" cy="455" r="20" fill="#FFFFFF"/>
-      ${fish(980, 620, 0.82, true)}
-      ${starfish(590, 765, 38, 12)}
+    title: 'Manta Glider Reef Canyon',
+    difficulty: 'storybook',
+    svg: wrapRichSvg(`
+      <!-- Sunlit ocean surface waves + leaping dolphins -->
+      <path d="M14 152 Q120 112 226 152 T438 152 T650 152 T862 152 T1074 152 L1186 144 L1186 14 L14 14 Z"/>
+      <path d="M210 132 C250 48 345 48 386 128 C345 104 265 104 210 132 Z"/>
+      <polygon points="376,118 408,92 396,124 416,144 378,132"/>
+      <path d="M770 138 C808 58 900 58 942 134 C900 112 820 112 770 138 Z"/>
+      ${bubbleTrail([[145,260,18],[195,335,12],[1055,270,22],[985,355,14]])}
+      <!-- Rocky canyon walls flanking deep ocean -->
+      <path d="M14 295 L220 355 L340 620 L380 826 L14 826 Z"/>
+      <path d="M1186 285 L985 365 L865 615 L815 826 L1186 826 Z"/>
+      ${coralFan(152, 545, 1.1, false)}${coralFan(1052, 560, 1.15, true)}
+      ${oceanBed(735)}
+      <!-- Giant open pearl clam & brain coral below -->
+      <path d="M445 735 C445 628 605 628 605 735 Q525 768 445 735 Z"/>
+      ${[0,1,2,3,4].map(i=>`<line x1="${465+i*30}" y1="738" x2="${490+i*18}" y2="652"/>`).join('')}
+      <circle cx="525" cy="706" r="28"/>
+      ${seaAnemone(725, 765, 56)}${nautilusSpiral(305, 772, 48)}
+      <!-- Sleek paneled Manta-Ray Explorer Glider Sub zooming diagonally! -->
+      <g transform="translate(595,418) rotate(-8)">
+        <path d="M-292 0 C-170 -168 65 -186 204 -96 C320 -106 436 -56 462 0 C436 56 320 106 204 96 C65 186 -170 168 -292 0 Z"/>
+        <path d="M-282 -14 L-418 -36 L-318 28 Z"/>
+        <!-- Sweeping armored wing fins -->
+        <path d="M-76 -108 C-128 -238 14 -248 92 -128 Z"/>
+        <path d="M-76 108 C-128 238 14 248 92 128 Z"/>
+        <!-- Wing geometric racing panels -->
+        <path d="M-192 0 L-62 -56 L82 -44 L-12 0 L82 44 L-62 56 Z"/>
+        <!-- Curved panoramic cockpit canopy -->
+        <path d="M126 -38 A106 62 0 0 1 322 0 Q218 42 126 14 Z"/>
+        <line x1="202" y1="-44" x2="202" y2="28" stroke-width="4.5"/>
+        <line x1="262" y1="-34" x2="262" y2="22" stroke-width="4.5"/>
+        <!-- Turbine vents -->
+        <circle cx="-118" cy="0" r="36"/><circle cx="-118" cy="0" r="18"/>
+        <circle cx="386" cy="0" r="16"/>
+      </g>
     `)
   },
   {
     id: 'ocean-turtle-rescue',
     category: 'ocean',
-    title: 'Sea Turtle Family',
-    svg: wrapSvg(`
-      ${bubbles([[190, 175, 30], [285, 250, 18], [985, 165, 36], [1065, 275, 22], [625, 120, 26]])}
-      ${oceanFloor()}
-      ${seaweed(105, 745, 260, 28)}
-      ${seaweed(1095, 745, 245, 28)}
-      <!-- Mama Sea Turtle -->
-      <ellipse cx="415" cy="545" rx="68" ry="34" transform="rotate(35 415 545)" fill="#FFFFFF"/>
-      <ellipse cx="635" cy="545" rx="92" ry="40" transform="rotate(-32 635 545)" fill="#FFFFFF"/>
-      <ellipse cx="330" cy="445" rx="52" ry="26" transform="rotate(-20 330 445)" fill="#FFFFFF"/>
-      <!-- Turtle shell -->
-      <path d="M315 445 C315 245 735 245 735 445 C735 525 315 525 315 445 Z" fill="#FFFFFF"/>
-      <!-- Big friendly shell hexagon panels -->
-      <ellipse cx="525" cy="370" rx="88" ry="52" fill="#FFFFFF"/>
-      <path d="M365 445 Q430 405 460 465" fill="none"/>
-      <path d="M685 445 Q620 405 590 465" fill="none"/>
-      <path d="M525 318 L525 280"/>
-      <!-- Mama turtle head -->
-      <path d="M685 420 C785 375 885 395 885 455 C885 505 785 515 705 480 Z" fill="#FFFFFF"/>
-      <circle cx="818" cy="436" r="14" fill="${INK}" stroke="none"/>
-      <circle cx="823" cy="430" r="5" fill="#FFFFFF" stroke="none"/>
-      <path d="M815 470 Q845 486 870 465" fill="none" stroke-width="5.5"/>
-      <!-- Cute Baby Turtle swimming above! -->
-      <ellipse cx="920" cy="290" rx="70" ry="44" fill="#FFFFFF"/>
-      <circle cx="1008" cy="285" r="32" fill="#FFFFFF"/>
-      <circle cx="1016" cy="278" r="7" fill="${INK}" stroke="none"/>
-      <path d="M1006 296 Q1022 308 1034 295" fill="none" stroke-width="4.5"/>
-      <ellipse cx="890" cy="332" rx="28" ry="14" transform="rotate(20 890 332)" fill="#FFFFFF"/>
-      <!-- Baby Turtle #2 on left -->
-      <ellipse cx="265" cy="285" rx="64" ry="40" fill="#FFFFFF"/>
-      <circle cx="348" cy="280" r="28" fill="#FFFFFF"/>
-      <circle cx="355" cy="274" r="6.5" fill="${INK}" stroke="none"/>
-      <ellipse cx="235" cy="322" rx="24" ry="12" transform="rotate(20 235 322)" fill="#FFFFFF"/>
-      ${shell(325, 765, 0.85)}
-      ${starfish(855, 760, 42, -12)}
+    title: 'Mosaic Sea Turtle Family',
+    difficulty: 'storybook',
+    svg: wrapRichSvg(`
+      ${bubbleTrail([[145,145,26],[215,215,14],[1065,165,28],[980,235,16],[600,85,18]])}
+      ${oceanBed(718)}
+      ${kelpStalk(92, 728, 360, false)}${kelpStalk(195, 738, 220, true)}
+      ${kelpStalk(1108, 728, 345, true)}${coralFan(980, 725, 1.0, true)}
+      <!-- Mama Sea Turtle with ornate mosaic geometric shell -->
+      <g transform="translate(505,408)">
+        <ellipse cx="-122" cy="96" rx="74" ry="34" transform="rotate(34 -122 96)"/>
+        <ellipse cx="106" cy="96" rx="94" ry="40" transform="rotate(-30 106 96)"/>
+        <ellipse cx="-192" cy="-2" rx="48" ry="24" transform="rotate(-22 -192 -2)"/>
+        <!-- Dome shell filled with geometric hexagons/mandala -->
+        <path d="M-205 16 C-205 -186 205 -186 205 16 C205 92 -205 92 -205 16 Z"/>
+        <polygon points="0,-108 72,-66 72,-2 0,38 -72,-2 -72,-66"/>
+        <polygon points="0,-78 44,-52 44,-14 0,12 -44,-14 -44,-52"/>
+        <line x1="0" y1="-108" x2="0" y2="-160"/>
+        <line x1="-72" y1="-66" x2="-142" y2="-104"/>
+        <line x1="72" y1="-66" x2="142" y2="-104"/>
+        <line x1="-72" y1="-2" x2="-172" y2="18"/>
+        <line x1="72" y1="-2" x2="172" y2="18"/>
+        <line x1="0" y1="38" x2="0" y2="76"/>
+        <!-- Friendly smiling head -->
+        <path d="M168 -16 C272 -62 365 -38 365 20 C365 72 268 78 190 42 Z"/>
+        <circle cx="304" cy="2" r="13" fill="${INK}" stroke="none"/>
+        <circle cx="309" cy="-3" r="4.5" fill="#FFFFFF" stroke="none"/>
+        <path d="M298 34 Q326 48 348 28" fill="none" stroke-width="5"/>
+      </g>
+      <!-- Three distinct baby hatchlings swimming around! -->
+      <g transform="translate(945,248) rotate(-10)">
+        <ellipse cx="0" cy="0" rx="68" ry="42"/><polygon points="0,-24 26,0 0,24 -26,0"/>
+        <circle cx="84" cy="-6" r="28"/><circle cx="92" cy="-12" r="6" fill="${INK}" stroke="none"/>
+        <ellipse cx="-26" cy="40" rx="26" ry="12" transform="rotate(20 -26 40)"/>
+      </g>
+      <g transform="translate(268,238) rotate(8)">
+        <ellipse cx="0" cy="0" rx="60" ry="38"/><polygon points="0,-20 22,0 0,20 -22,0"/>
+        <circle cx="76" cy="-4" r="26"/><circle cx="82" cy="-10" r="5.5" fill="${INK}" stroke="none"/>
+        <ellipse cx="-24" cy="36" rx="24" ry="11" transform="rotate(20 -24 36)"/>
+      </g>
+      <g transform="translate(925,525) rotate(12)">
+        <ellipse cx="0" cy="0" rx="56" ry="36"/><polygon points="0,-18 20,0 0,18 -20,0"/>
+        <circle cx="72" cy="-4" r="24"/><circle cx="78" cy="-10" r="5" fill="${INK}" stroke="none"/>
+        <ellipse cx="-22" cy="34" rx="22" ry="10" transform="rotate(20 -22 34)"/>
+      </g>
+      <!-- Two ribbed scallop shells & cute seahorse -->
+      ${nautilusSpiral(395, 768, 44)}${seaAnemone(688, 774, 48)}
     `)
   },
   {
     id: 'ocean-narwhal-friends',
     category: 'ocean',
-    title: 'Narwhal & Jellyfish',
-    svg: wrapSvg(`
-      ${bubbles([[165, 165, 28], [600, 120, 26], [1035, 180, 34], [520, 225, 18]])}
-      ${oceanFloor()}
-      ${seaweed(105, 745, 240, 26)}
-      ${seaweed(1095, 745, 230, 26)}
-      <!-- Smiling Narwhal swimming right -->
-      <path d="M235 450 L135 390 L175 455 L135 520 Z" fill="#FFFFFF"/>
-      <path d="M775 390 L985 265 L790 422 Z" fill="#FFFFFF"/>
-      <line x1="825" y1="365" x2="848" y2="380"/>
-      <line x1="885" y1="328" x2="905" y2="342"/>
-      <ellipse cx="520" cy="450" rx="285" ry="132" fill="#FFFFFF"/>
-      <path d="M350 530 Q520 568 690 525" fill="none" stroke-width="6"/>
-      <ellipse cx="505" cy="548" rx="76" ry="30" transform="rotate(-18 505 548)" fill="#FFFFFF"/>
-      <circle cx="710" cy="422" r="15" fill="${INK}" stroke="none"/>
-      <circle cx="715" cy="416" r="5.5" fill="#FFFFFF" stroke="none"/>
-      <ellipse cx="660" cy="462" rx="22" ry="12" fill="#FFFFFF"/>
-      <path d="M708 468 Q742 490 772 465" fill="none" stroke-width="6"/>
-      <!-- Friendly Jellyfish top-right -->
-      <path d="M905 520 C905 420 1055 420 1055 520 Z" fill="#FFFFFF"/>
-      <path d="M935 520 Q918 575 942 620" fill="none" stroke-width="7"/>
-      <path d="M980 520 Q998 580 976 635" fill="none" stroke-width="7"/>
-      <path d="M1025 520 Q1008 575 1032 615" fill="none" stroke-width="7"/>
-      ${kawaiiEyes(980, 480, 24, 8)}
-      <path d="M966 502 Q980 514 994 502" fill="none" stroke-width="4.5"/>
-      ${heart(755, 225, 28)}
-      ${starfish(345, 760, 42, 16)}
-      ${shell(745, 765, 0.8)}
+    title: 'Narwhal & Arctic Ice Floes',
+    difficulty: 'storybook',
+    svg: wrapRichSvg(`
+      <!-- Crystalline arctic icebergs & hanging icicles along top -->
+      <path d="M14 14 L1186 14 L1186 155 L1120 198 L1060 132 L985 210 L902 128 L790 165 L690 112 L590 185 L495 118 L390 175 L270 120 L160 195 L82 130 L14 175 Z"/>
+      ${[160,390,590,790,985].map(x=>`<line x1="${x}" y1="14" x2="${x}" y2="120" stroke-width="3.5"/>`).join('')}
+      <!-- Geometric snowflake bubbles -->
+      ${[[150,295,22],[565,245,18],[1055,275,24]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/><path d="M${x-r*0.6} ${y} L${x+r*0.6} ${y} M${x} ${y-r*0.6} L${x} ${y+r*0.6}" stroke-width="3"/>`).join('')}
+      ${oceanBed(738)}
+      <!-- Playful smiling Narwhal swimming diagonally upward -->
+      <g transform="translate(505,456) rotate(-10)">
+        <path d="M-265 0 L-365 -64 L-326 0 L-365 64 Z"/>
+        <!-- Spiraled tusk -->
+        <path d="M238 -42 L485 -112 L252 -10 Z"/>
+        ${[0,1,2,3,4].map(i=>`<line x1="${278+i*36}" y1="${-54-i*10}" x2="${290+i*36}" y2="${-24-i*12}" stroke-width="4"/>`).join('')}
+        <ellipse cx="0" cy="0" rx="268" ry="122"/>
+        <!-- Belly contour & polka spots -->
+        <path d="M-168 68 Q0 112 168 68" fill="none" stroke-width="5"/>
+        <circle cx="-110" cy="-42" r="18"/><circle cx="-35" cy="-64" r="24"/><circle cx="52" cy="-48" r="16"/>
+        <ellipse cx="-18" cy="86" rx="76" ry="28" transform="rotate(-18 -18 86)"/>
+        <circle cx="178" cy="-22" r="14" fill="${INK}" stroke="none"/>
+        <circle cx="183" cy="-27" r="5" fill="#FFFFFF" stroke="none"/>
+        <path d="M174 20 Q208 42 238 16" fill="none" stroke-width="5.5"/>
+      </g>
+      <!-- Two graceful frilly-tentacled jellyfish right & bottom-left -->
+      <g transform="translate(972,462)">
+        <path d="M-76 30 C-76 -68 76 -68 76 30 Q38 48 0 30 Q-38 48 -76 30 Z"/>
+        <circle cx="-32" cy="-8" r="12"/><circle cx="32" cy="-8" r="12"/><circle cx="0" cy="-24" r="10"/>
+        <path d="M-46 36 Q-64 92 -38 142 Q-20 185 -46 218 M0 34 Q18 96 -6 150 Q-20 192 8 228 M46 36 Q64 90 36 146 Q20 182 46 214" fill="none" stroke-width="6"/>
+        ${happyEyes(0, 6, 18, 6, false)}
+      </g>
+      <!-- Diving arctic puffin upper right -->
+      <g transform="translate(888,242)">
+        <ellipse cx="0" cy="0" rx="48" ry="26" transform="rotate(24 0 0)"/>
+        <polygon points="40,12 74,24 38,34"/>
+        <path d="M-12 -18 Q-36 -56 2 -36"/>
+        <circle cx="28" cy="4" r="5" fill="${INK}" stroke="none"/>
+      </g>
+      ${coralFan(165, 745, 0.95, false)}${nautilusSpiral(655, 774, 42)}${angelfish(240, 635, 0.65, false)}
     `)
   }
 ];

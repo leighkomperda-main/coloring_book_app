@@ -1301,6 +1301,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 3px;
+  min-width: 0;
   font-size: 13px;
   font-weight: 700;
   color: #244566;
@@ -1318,7 +1319,7 @@ body {
 
 .field-pair {
   display: grid;
-  grid-template-columns: 1.3fr 1fr;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
   gap: 8px;
 }
 
@@ -1334,7 +1335,10 @@ body {
   background: #ffffff;
   color: #1f3554;
   outline: none;
+  width: 100%;
+  max-width: 100%;
   min-width: 0;
+  text-overflow: ellipsis;
 }
 
 .draw-cat-select {
@@ -1420,23 +1424,185 @@ body {
 .ideas-controls {
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 8px;
   min-width: 0;
 }
 
-.idea-prompt-row {
+.idea-prompt-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.idea-prompt-box {
+  width: 100%;
+  resize: none;
+  border: 2.5px solid #96ccf4;
+  border-radius: 14px;
+  padding: 8px 11px;
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  line-height: 1.32;
+  color: #1f3554;
+  background: #ffffff;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.idea-prompt-box:focus {
+  border-color: #1d8cf8;
+  box-shadow: 0 0 0 3px rgba(29, 140, 248, 0.16);
+}
+
+.idea-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.idea-action-row .pill-btn {
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+.ai-setup-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  padding: 5px 10px;
+}
+
+.ai-status-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.ai-status-badge.ready {
+  background: #16a34a;
+  color: #ffffff;
+}
+
+.ai-status-badge.needs {
+  background: #f59e0b;
+  color: #ffffff;
+}
+
+.ai-status-badge.offline {
+  background: #64748b;
+  color: #ffffff;
+}
+
+.idea-ai-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 11px;
+  border-radius: 12px;
+  background: #eef7ff;
+  border: 2px solid #b8dcf8;
+  color: #1d4ed8;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.idea-ai-status.error {
+  background: #fef2f2;
+  border-color: #fca5a5;
+  color: #b91c1c;
+}
+
+.idea-ai-status.success {
+  background: #f0fdf4;
+  border-color: #86efac;
+  color: #15803d;
+}
+
+.ai-setup-drawer {
+  background: #f3f9ff;
+  border: 2.5px solid #b5dcf6;
+  border-radius: 14px;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.ai-provider-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.ai-provider-row .mode-chip {
+  font-size: 11.5px;
+  padding: 4px 9px;
+}
+
+.ai-provider-tip {
+  margin: 0;
+  font-size: 11.5px;
+  color: #466380;
+  line-height: 1.35;
+}
+
+.ai-provider-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ai-setup-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.ai-setup-btns {
   display: flex;
   gap: 6px;
   align-items: center;
 }
 
-.idea-prompt-row input {
-  flex: 1;
+.ai-setup-btns .pill-btn {
+  padding: 5px 12px;
+  font-size: 12.5px;
 }
 
-.idea-prompt-row .pill-btn {
-  padding: 6px 12px;
-  font-size: 13px;
+.ai-privacy-note {
+  font-size: 11px;
+  color: #5b7896;
+  font-weight: 600;
+}
+
+.idea-offline-details {
+  border: 2px solid #d2e7f8;
+  border-radius: 12px;
+  background: #f8fcff;
+  padding: 5px 9px;
+}
+
+.idea-offline-details summary {
+  font-size: 12px;
+  font-weight: 700;
+  color: #355d87;
+  cursor: pointer;
+  user-select: none;
+}
+
+.idea-offline-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 7px;
 }
 
 .preset-row {
@@ -1498,11 +1664,18 @@ body {
   display: none;
 }
 
+.idea-preview-col {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
 .idea-preview-wrap {
   background: #fff;
   border-style: solid;
   border-color: #9ccbe8;
-  max-height: 60vh;
+  max-height: 58vh;
 }
 
 .idea-preview-wrap img {
@@ -1510,6 +1683,74 @@ body {
   height: 100%;
   object-fit: contain;
   display: block;
+}
+
+.idea-loading-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 253, 248, 0.88);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px;
+  text-align: center;
+  color: #1f4f80;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.idea-spinner {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 5px solid #cde7fa;
+  border-top-color: #1d8cf8;
+  animation: ideaSpin 0.8s linear infinite;
+}
+
+@keyframes ideaSpin {
+  to { transform: rotate(360deg); }
+}
+
+.idea-cleanup-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  background: #f0f8ff;
+  border: 2px solid #cbe4f7;
+  border-radius: 12px;
+  padding: 6px 8px;
+}
+
+.idea-cleanup-bar .mode-chip {
+  font-size: 11.5px;
+  padding: 4px 8px;
+}
+
+.idea-clean-slider {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #244566;
+}
+
+.idea-clean-slider input[type="range"] {
+  width: 78px;
+}
+
+.idea-clean-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #244566;
+  cursor: pointer;
 }
 
 /* Detailed Coloring Page Card Badge */

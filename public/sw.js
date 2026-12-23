@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sparkle-coloring-v2';
+const CACHE_NAME = 'sparkle-coloring-v3';
 const CORE_ASSETS = [
   './manifest.webmanifest',
   './favicon.png',
